@@ -395,7 +395,17 @@ namespace RtpsTool
                 new Vehicle { Name = "light probe on a 2.5 m shield (1.0 t)", Host = "HeatShield2", Mass = 1000, DragArea = 5.0, RadiativeArea = 7.8, ShieldDryMass = 500, StockAblator = 800 },
                 new Vehicle { Name = "light payload on a 3.75 m shield (2.5 t)", Host = "HeatShield3", Mass = 2500, DragArea = 11.0, RadiativeArea = 17.0, ShieldDryMass = 1000, StockAblator = 1800 },
                 new Vehicle { Name = "10 m inflatable (12 t)", Host = "InflatableHeatShield", Mass = 12000, DragArea = 85.0, RadiativeArea = 229.0, ShieldDryMass = 1500, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
-                new Vehicle { Name = "10 m inflatable (4 t)", Host = "InflatableHeatShield", Mass = 4000, DragArea = 85.0, RadiativeArea = 229.0, ShieldDryMass = 1500, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 }
+                new Vehicle { Name = "10 m inflatable (4 t)", Host = "InflatableHeatShield", Mass = 4000, DragArea = 85.0, RadiativeArea = 229.0, ShieldDryMass = 1500, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                // Parts RealTPS ships. The 1.25 m, 1.875 m and 2.5 m capsule shields offer only materials and areas the
+                // stock rows above already cover. Deployables: drag area 1.1 and radiative area 3 times the face, as
+                // on the stock inflatable.
+                new Vehicle { Name = "3.75 m capsule (8 t)", Host = "rtpsShieldDragon", Mass = 8000, DragArea = 11.0, RadiativeArea = 17.0, ShieldDryMass = 1000 },
+                new Vehicle { Name = "5 m capsule (14 t)", Host = "rtpsShieldOrion", Mass = 14000, DragArea = 19.6, RadiativeArea = 30.0, ShieldDryMass = 1800 },
+                new Vehicle { Name = "6 m umbrella (1.5 t)", Host = "rtpsShieldAdept", Mass = 1500, DragArea = 28.0, RadiativeArea = 76.0, ShieldDryMass = 260, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                new Vehicle { Name = "6 m umbrella (4 t)", Host = "rtpsShieldAdept", Mass = 4000, DragArea = 28.0, RadiativeArea = 76.0, ShieldDryMass = 260, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                new Vehicle { Name = "2 m umbrella (0.15 t)", Host = "rtpsShieldAdeptSmall", Mass = 150, DragArea = 3.1, RadiativeArea = 8.5, ShieldDryMass = 30, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                new Vehicle { Name = "6 m stacked-ring (1.5 t)", Host = "rtpsShieldLoftid", Mass = 1500, DragArea = 31.0, RadiativeArea = 85.0, ShieldDryMass = 430, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                new Vehicle { Name = "3 m stacked-ring (0.3 t)", Host = "rtpsShieldIrve", Mass = 300, DragArea = 7.8, RadiativeArea = 21.0, ShieldDryMass = 110, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 }
             };
             var entries = new[]
             {
