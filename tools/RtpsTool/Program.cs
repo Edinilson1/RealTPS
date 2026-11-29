@@ -119,7 +119,8 @@ namespace RtpsTool
             {
                 { GeneratedFiles.Resources, PatchGenerator.Resources(repo.Catalogue) },
                 { GeneratedFiles.Unlocks, PatchGenerator.Upgrades(repo.Catalogue, repo.Hosts) },
-                { GeneratedFiles.StockHosts, PatchGenerator.Hosts(repo.Catalogue, repo.Hosts) }
+                { GeneratedFiles.StockHosts, PatchGenerator.Hosts(repo.Catalogue, repo.Hosts.Where(h => !repo.IsShipped(h)).ToList()) },
+                { GeneratedFiles.PartHosts, PatchGenerator.PartHosts(repo.Catalogue, repo.Hosts.Where(repo.IsShipped).ToList(), repo.TechTrees) }
             };
             int stale = 0;
             foreach (KeyValuePair<string, string> file in files)
@@ -166,7 +167,12 @@ namespace RtpsTool
     {
         public string Root;
         public MaterialCatalogue Catalogue;
+
+        /// <summary>Every host: the stock parts first, then the parts RealTPS ships, each group in file order.</summary>
         public List<HostDefinition> Hosts = new List<HostDefinition>();
+
+        /// <summary>The parts RealTPS ships (GameData/RealTPS/Parts), by name, with their tech node.</summary>
+        public Dictionary<string, string> ShippedParts = new Dictionary<string, string>(StringComparer.Ordinal);
         public List<TechTreeOverrides> TechTrees = new List<TechTreeOverrides>();
         public DifficultyPresets Difficulty;
         public List<ValidationIssue> Issues = new List<ValidationIssue>();
@@ -198,6 +204,14 @@ namespace RtpsTool
             repo.Catalogue = MaterialCatalogue.Load(materialNodes);
             repo.Issues.AddRange(repo.Catalogue.Issues);
 
+            var shipped = new List<ShippedPart>();
+            string partDir = Path.Combine(root, ShippedPart.Folder);
+            foreach (string file in Directory.Exists(partDir) ? Directory.GetFiles(partDir, "*.cfg", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal) : Enumerable.Empty<string>())
+            {
+                shipped.AddRange(ShippedPart.Parse(file.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar).Replace(Path.DirectorySeparatorChar, '/'), File.ReadAllText(file), repo.Issues));
+            }
+
+            var hosts = new List<HostDefinition>();
             string hostDir = Path.Combine(root, "data", "hosts");
             foreach (string file in Directory.GetFiles(hostDir, "*.cfg").OrderBy(f => f, StringComparer.Ordinal))
             {
@@ -206,11 +220,19 @@ namespace RtpsTool
                     HostDefinition host = HostDefinition.Parse(node, repo.Issues);
                     if (host != null)
                     {
-                        Compatibility.ValidateHost(host, repo.Catalogue, repo.Issues);
-                        repo.Hosts.Add(host);
+                        hosts.Add(host);
                     }
                 }
             }
+            repo.ShippedParts = ShippedPart.Check(shipped, hosts, repo.Issues);
+            foreach (HostDefinition host in hosts)
+            {
+                string tech;
+                Compatibility.ValidateHost(host, repo.Catalogue, repo.Issues, repo.ShippedParts.TryGetValue(host.PartName, out tech) ? tech : null);
+            }
+            // Stock parts first, so that the unlock of a material keeps showing a stock part as long as one offers it.
+            repo.Hosts.AddRange(hosts.Where(h => !repo.IsShipped(h)));
+            repo.Hosts.AddRange(hosts.Where(repo.IsShipped));
 
             // Unlock nodes of other tech trees: hand-written patches, one file per tree, checked here.
             string treeDir = Path.Combine(root, TechTreeOverrides.Folder);
@@ -240,6 +262,12 @@ namespace RtpsTool
                 }
             }
             return repo;
+        }
+
+        /// <summary>True when the host is a part RealTPS ships rather than a stock or other mod's part.</summary>
+        public bool IsShipped(HostDefinition host)
+        {
+            return ShippedParts.ContainsKey(host.PartName);
         }
     }
 

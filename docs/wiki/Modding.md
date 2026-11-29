@@ -191,7 +191,7 @@ A part becomes a host through a ModuleManager patch that names it exactly:
 | `legacyAblatorCapacity` | 0 | Stock `Ablator` the original part carried, kg. Enables legacy-craft conversion |
 | `charModuleName` | empty | `ScalarModuleID` of a colour module to drive with the remaining fraction |
 | `switcherModuleId` | `rtpsMaterial` | `moduleID` of the B9 switcher that selects the material |
-| `materialId` | — | Baseline material: must equal the first subtype and need no unlock |
+| `materialId` | — | Baseline material: must equal the first subtype. It needs no unlock, unless the part itself unlocks on that material's tech node (then the part never exists without it) |
 
 Subtype requirements (one per material): `name` = material id; `MODULE { IDENTIFIER { name =
 ModuleRtpsShield } DATA { materialId = <id> } }`; `upgradeRequired = RTPS_<id with _>` except on the
@@ -296,8 +296,16 @@ Describes a stock host for `tools/RtpsTool generate`, which writes the part patc
 
 A part from another mod can be enrolled here too, in its own `data/hosts/<mod>.cfg` with `needs = <ModName>`: the
 generated part patch then carries `:NEEDS[RealTPSRuntime&B9PartSwitch&<ModName>]`. The unlock of a material shows the
-first host without `needs`; only a material that no such host offers gets the `needs` of its hosts on its
-`PARTUPGRADE` (joined with `|`), so no unlock names or requires a part that may be missing.
+first host without `needs` that offers it as an option; only a material that no such host offers gets the `needs`
+of its hosts on its `PARTUPGRADE` (joined with `|`), so no unlock names or requires a part that may be missing. A
+material that every host lists as its baseline gets no unlock at all: the part brings it.
+
+**Parts RealTPS ships** (`GameData/RealTPS/Parts`) are enrolled the same way, in `data/hosts/realtps-parts.cfg`,
+and generated into `Patches/PartHosts.cfg` instead of `Patches/StockHosts.cfg`. Every `PART` under `Parts/` needs a
+host. Their baseline may need an unlock if the part's own `TechRequired` is that material's `techNode` (the
+validator reads it from the part config); when another tech tree moves that unlock (`TechTree/<needs>.cfg`), the
+generated file moves the part with it. They have no `needs` and no stock ablator to replace. Their `area` is the
+projected area of the face from the model, since they have no stock drag cube to read.
 
 ## 5. Other tech trees (hand-written, `TechTree/<needs>.cfg`)
 

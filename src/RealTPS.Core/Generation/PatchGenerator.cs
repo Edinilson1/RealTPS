@@ -151,6 +151,52 @@ namespace RealTPS.Core.Generation
             return sb.ToString();
         }
 
+        /// <summary>
+        /// The enrolment patch of every part RealTPS ships, then the moves of those parts in other tech trees. A
+        /// shipped part whose baseline needs an unlock sits on the baseline's node; when a tree moves that unlock,
+        /// the part moves with it, so its baseline is never locked while the part is available.
+        /// </summary>
+        public static string PartHosts(MaterialCatalogue catalogue, IList<HostDefinition> hosts, IList<TechTreeOverrides> trees)
+        {
+            var sb = new StringBuilder(Header);
+            sb.Append("//\n// Enrolment of the parts RealTPS ships (GameData/RealTPS/Parts). Nothing here matches by wildcard.\n");
+            sb.Append("// Without the RealTPS plugin or B9PartSwitch the parts themselves are not loaded.\n");
+            for (int i = 0; i < hosts.Count; i++)
+            {
+                AppendHost(sb, catalogue, hosts[i]);
+            }
+
+            bool first = true;
+            foreach (TechTreeOverrides tree in trees ?? new TechTreeOverrides[0])
+            {
+                foreach (HostDefinition host in hosts)
+                {
+                    string node = null;
+                    foreach (KeyValuePair<string, string> entry in tree.Nodes)
+                    {
+                        if (entry.Key == host.Materials[0])
+                        {
+                            node = entry.Value;
+                        }
+                    }
+                    if (node == null)
+                    {
+                        continue;
+                    }
+                    if (first)
+                    {
+                        sb.Append("\n// With another tech tree, a part follows the unlock of its baseline material (TechTree/<needs>.cfg).\n");
+                        first = false;
+                    }
+                    sb.Append("\n@PART[").Append(host.PartName).Append("]:NEEDS[").Append(Needs).Append('&').Append(tree.Needs)
+                        .Append("]:FOR[").Append(PassName).Append("]\n{\n");
+                    Line(sb, 1, "@TechRequired", node);
+                    sb.Append("}\n");
+                }
+            }
+            return sb.ToString();
+        }
+
         private static void AppendHost(StringBuilder sb, MaterialCatalogue catalogue, HostDefinition host)
         {
             MaterialDefinition baseline;
