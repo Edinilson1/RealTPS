@@ -18,6 +18,8 @@ skin temperature against its limit, and the heat the burning cork is carrying aw
 
 - **Real materials**: from cork to PICA, silica tiles and inflatable blankets, each one with its own mass, cost,
   temperature limits and way of failing.
+- **Heat shields of its own**: original capsule shields from 1.25 m to 5 m, an umbrella shield that opens on ribs
+  and stacked-ring inflatables, each with the materials that fit it.
 - **Picked in the editor**: right-click a heat shield and choose what it's made of.
 - **Unlocked through research**: you start with cork, and better materials come with the tech tree (stock or
   Community Tech Tree).
@@ -64,8 +66,8 @@ Create an empty folder called `GameData/RealTPSNoSpeculative` and they're gone.
 
 ## Materials
 
-RealTPS works on the stock heat shields, the three Making History pods and the stock inflatable heat shield. For
-the details of each material, see **[Materials](docs/wiki/Materials.md)** and
+RealTPS works on the stock heat shields, the three Making History pods, the stock inflatable heat shield and its
+own heat shields. For the details of each material, see **[Materials](docs/wiki/Materials.md)** and
 **[Choosing a shield](docs/wiki/Choosing-a-shield.md)**.
 
 **Ablators**: they burn away and take the heat with them.
@@ -92,22 +94,38 @@ the details of each material, see **[Materials](docs/wiki/Materials.md)** and
 | Reinforced Carbon-Carbon * | The Space Shuttle's nose cap and leading edges | Like TUFROC, with a little more heat |
 | UHTC (ZrB2-SiC) * | An ultra-high-temperature ceramic | The most heat a reusable surface takes; small shields only |
 
-**Inflatable heat shield**: light protection spread over a huge area.
+**Inflatable and deployable heat shields**: light protection spread over a huge area.
 
 | Material | What it is | Best for |
 |---|---|---|
 | Ceramic-Cloth Blanket (Gen 1) | The basic blanket, available from the start | Light payloads from low orbit |
 | Silicon-Carbide Blanket (Gen 2) | A blanket that takes more heat | Low orbit with more margin |
 | Advanced Aerogel Blanket (Gen 3) *(theoretical)* | A projected blanket that has never flown | Low orbit with the most margin |
-| Woven Carbon Fabric (ADEPT) * | Carbon cloth stretched over ribs | Faster entries than the blankets can take |
+| Woven Carbon Fabric (ADEPT) | Carbon cloth stretched over ribs, on the umbrella shields | Faster entries than the blankets can take |
 
 \* Placeholder part: see the notice below.
+
+## Heat shields of its own
+
+| Part | Size | For | Materials (baseline first) |
+|---|---|---|---|
+| Laminated | 1.25 m | The Mk1 pod | Phenolic-fiberglass, cork, Avcoat, PICA, C-PICA, carbon-phenolic |
+| Low-Profile | 1.875 m | The Making History Mk2 pod | Phenolic-fiberglass, cork, Avcoat, PICA, C-PICA, carbon-phenolic |
+| Dished | 2.5 m | The Mk1-3 pod | Avcoat, cork, PICA, C-PICA, carbon-phenolic |
+| Tiled | 3.75 m | 3.75 m capsules | PICA, C-PICA, Avcoat, HEEET |
+| Block | 5 m | 5 m capsules | Avcoat, PICA, HEEET |
+| Umbrella | 6 m and 2 m open | Light landers and probes | ADEPT carbon fabric |
+| Stacked-Ring | 6 m and 3 m inflated | Light landers and probes | Gen 1, Gen 2, Gen 3 blankets |
+
+They're in the Thermal category and can be jettisoned like the stock shields; the umbrella and stacked-ring
+shields open with an action. Real heat shields inspired them, but they're RealTPS's own designs. Each capsule shield weighs the same as the stock heat shield of its size, so you pick it for its
+shape and materials, not to save mass.
 
 ## Important notice
 
 **Some materials sit on stock parts only so they aren't left unusable**: the LI-900 tiles, TUFROC, reinforced
-carbon-carbon and UHTC on the stock heat shields, and the ADEPT fabric on the stock inflatable shield. In real life
-they need parts with a different shape, look and construction, and those parts don't exist yet. They work fine in
+carbon-carbon and UHTC on the stock heat shields. In real life they need spaceplane parts with a different shape,
+look and construction, and those parts don't exist yet. They work fine in
 the model; the part you see is just a stand-in ([Placeholder parts](docs/wiki/Placeholder-parts.md)).
 
 **A note from me:** I'm not a 3D modeller. I'm doing my best to learn how to make these shields, and new parts

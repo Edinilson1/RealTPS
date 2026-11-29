@@ -17,7 +17,7 @@ flights, so test a new mission before you trust a crew to it.
 | Return from another planet (Duna, Mars in Real Solar System) | Carbon-phenolic or HEEET for margin; Avcoat for a moderate mass | Cork, PICA and C-PICA on heavy capsules, and everything above |
 | Landing on Duna or Mars | SLA-561V (what the real Mars landers used), PICA; the inflatable shield for heavy landers | — |
 | Large, light payload from low orbit | The inflatable shield with a blanket | — |
-| Faster entries with the inflatable shield | ADEPT fabric | The blankets |
+| Faster entries of a light craft on a deployable | The Umbrella shield (ADEPT carbon fabric) | The blankets |
 | Making History pods | Cork for low orbit; Avcoat or C-PICA for low orbit and steep Mun returns | Long Mun returns on the pod's own coating: put a heat shield under it |
 
 ## Rules of thumb
@@ -38,3 +38,23 @@ flights, so test a new mission before you trust a crew to it.
   dense capsule they fail by temperature, no matter how much shield is left.
 - **Real Solar System:** entries are longer and hotter than on Kerbin. In my tests, cork-phenolic on a 2.5 m
   shield survived a Moon return with only 6% left. Test before you trust it.
+
+## By part
+
+Besides the stock heat shields, RealTPS has parts of its own, original designs inspired by real heat shields. The capsule shields go under the pod and take only
+the ablators that fit a blunt capsule shield (no Mars-lander SLA, no probe SIRCA, no spaceplane surfaces); the
+deployables are for light craft that need a lot of area.
+
+| Part | Size | Goes under | Baseline | Also |
+|---|---|---|---|---|
+| Laminated | 1.25 m | Mk1 pod | Phenolic-fiberglass | Cork, Avcoat, PICA, C-PICA, carbon-phenolic |
+| Low-Profile | 1.875 m | Making History Mk2 pod | Phenolic-fiberglass | Cork, Avcoat, PICA, C-PICA, carbon-phenolic |
+| Dished | 2.5 m | Mk1-3 pod | Avcoat | Cork, PICA, C-PICA, carbon-phenolic |
+| Tiled | 3.75 m | 3.75 m capsules | PICA | C-PICA, Avcoat, HEEET |
+| Block | 5 m | 5 m capsules | Avcoat | PICA, HEEET |
+| Umbrella | 6 m and 2 m open | Light landers and probes | ADEPT fabric | — |
+| Stacked-Ring | 6 m and 3 m inflated | Light landers and probes | Gen 1 blanket | Gen 2, Gen 3 |
+
+A part whose baseline needs research unlocks on that material's node: Laminated and Low-Profile at Survivability,
+Dished and Block at Landing, Tiled at Meta-Materials, Umbrella at Aerospace Tech. The 3 m Stacked-Ring comes at
+Advanced Landing and the 6 m one at Heavy Landing. Open the deployables before the entry; they can't open inside a fairing.
