@@ -207,6 +207,21 @@ namespace RealTPS.Core.Tests
         }
 
         [Fact]
+        public void AMaterialThatIsOnlyEverABaselineHasNoUnlock()
+        {
+            // The ADEPT fabric is the baseline of the ADEPT parts and offered nowhere else: the part brings it, and
+            // an unlock would be bought for nothing.
+            MaterialCatalogue catalogue = LoadCatalogue();
+            List<HostDefinition> hosts = LoadHosts(catalogue, new List<ValidationIssue>());
+            MaterialDefinition fabric;
+            Assert.True(catalogue.TryGet("adept-carbon-fabric", out fabric));
+            Assert.NotEqual(string.Empty, fabric.UpgradeId);
+            Assert.True(PatchGenerator.IsAssigned(fabric, hosts));
+            Assert.False(PatchGenerator.IsOption(fabric, hosts));
+            Assert.DoesNotContain(fabric.UpgradeId, Read(GeneratedFiles.Unlocks));
+        }
+
+        [Fact]
         public void TheHandWrittenLocalizationIsCompleteAndItsNumbersAreCurrent()
         {
             var files = Directory.GetFiles(Path.Combine(GameData, "Localization"), "*.cfg", SearchOption.AllDirectories)

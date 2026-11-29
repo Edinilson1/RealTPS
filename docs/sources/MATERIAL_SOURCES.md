@@ -66,9 +66,9 @@ deployable_radiative, Experimental.
 | specificHeat | 1100 | J/(kg K) | ASSUMPTION | - | not verified |
 | emissivity | 0.9 | - | ASSUMPTION | `nasa_adept` | 0.9 is a modelling assumption in the cited study, not a measurement |
 | charEmissivity | 0.9 | - | ASSUMPTION | `nasa_adept` | no char: equal to the emissivity |
-| maxSurfaceTemp | 2400 | K | CALIBRATION | `nasa_adept` | native catastrophic fallback. Criterion: placed above the reradiation temperature of the highest tested point (2.46 MW/m2 at 9.6 kPa); no host exists yet to calibrate against |
+| maxSurfaceTemp | 2400 | K | CALIBRATION | `nasa_adept` | native catastrophic fallback. Criterion: placed above the reradiation temperature of the highest tested point (2.46 MW/m2 at 9.6 kPa); not calibrated against a flight on the ADEPT parts yet |
 | conductivity | 5 | W/(m K) | ASSUMPTION | - | through-thickness value assumed for 3-D woven carbon cloth; no transferable tensor was found |
-| bondLimitTemp | 2400 | K | ASSUMPTION | - | the cloth is free between the ribs, so nothing is bonded behind it and the limit is set equal to the surface fallback (as for RCC and UHTC). The earlier 900 K rib and joint limit (not verified) belongs to a future rib-supported host as structureLimitTemp |
+| bondLimitTemp | 2400 | K | ASSUMPTION | - | the cloth is free between the ribs, so nothing is bonded behind it and the limit is set equal to the surface fallback (as for RCC and UHTC). The earlier 900 K rib and joint limit (not verified) is the ADEPT parts' substrateMaxTemp, the limit of the bare ribs; as a structureLimitTemp it would fail every orbital entry, since the solver has no radiation from the back of the cloth |
 | costPerKg | 220 | funds/kg | CALIBRATION | - | gameplay cost |
 | costPerArea | 300 | funds/m2 | CALIBRATION | - | gameplay cost |
 | unlockCost | 26000 | funds | CALIBRATION | - | gameplay cost |

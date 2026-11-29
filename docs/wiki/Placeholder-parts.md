@@ -33,16 +33,21 @@ warns about it), but none of the shipped ones is like that anymore.
 | **TUFROC** | rigid shields | **placeholder** | Made for wing leading edges and nose caps (from general knowledge; I haven't checked it against a source yet) |
 | **RCC** | rigid shields (all five) | **placeholder** | A grey hot structure shaped as a nose cap or wing leading edge, with insulation behind it |
 | **UHTC (ZrB2-SiC)** | 0.625 m and 1.25 m shields | **placeholder** | A small, sharp ceramic edge or nose tip |
-| **ADEPT carbon fabric** | inflatable shield | **placeholder** | Carbon cloth on deployable ribs (like an umbrella), not an inflated stack |
+| ADEPT carbon fabric | Umbrella shields (6 m and 2 m), RealTPS's own | good | Its own rib-supported umbrella; it left the stock inflatable |
 
 LI-900 and TUFROC were already on the rigid shields (tiles laid out on a disc was an assumption from the start), so
-their data didn't change, only their descriptions. RCC, UHTC and the ADEPT fabric had no part before; now they sit
-on the stock parts.
+their data didn't change, only their descriptions. RCC, UHTC and the ADEPT fabric had no part before; RCC and UHTC
+sit on the stock parts, and the ADEPT fabric got its own part.
+
+The parts RealTPS ships (the Laminated, Low-Profile, Dished, Tiled and Block capsule shields, Umbrella and
+Stacked-Ring)
+list only the materials that fit them ([Materials](Materials.md)). None of the four placeholders is on them: those
+are spaceplane materials, and spaceplane parts don't exist yet.
 
 ## What each placeholder needs from its own part
 
 This is the spec for the parts I still need to make. When one exists, it replaces the stock stand-in (see the last
-section).
+section). The ADEPT fabric already has its part (the section after these).
 
 ### RCC (reinforced carbon-carbon)
 
@@ -66,23 +71,6 @@ section).
 - **On the stand-in:** survives low orbit even on the heavy 1.25 m capsule (about 2220 K) and fails on Mun
   returns, where the surface would go past its 2600 K limit. Heavy (28 kg/m² fixed) and expensive.
 
-### ADEPT carbon fabric
-
-- **Stand-in now:** InflatableHeatShield (`inflatable_blanket`).
-- **Real part:** a deployable umbrella: black carbon cloth stretched over ribs that open like an umbrella. The
-  cloth radiates from both sides, and only the ribs touch it.
-- **Part to make:** host class `deployable_rib_fabric`, capabilities `rib_supported_fabric` and
-  `two_sided_radiation`; an opening animation (`deployAnimation`) and its open radius (`deployedRadius`);
-  `structureLimitTemp = 900` for the ribs and joints (an assumption, not checked).
-- **What changed for the stand-in:** the cloth's `bondLimitTemp` went from 900 K to 2400 K. The cloth is free
-  between the ribs, so nothing is bonded behind it; the limit is the surface fallback, as for RCC and UHTC. The
-  900 K was the limit of the ribs and joints, which belongs to the part, not to the cloth. With 900 K the fabric
-  failed on every entry on the stand-in.
-- **On the stand-in:** it takes Mun returns that the blankets can't (4 t craft, steep Mun return: 2312 K, 24 % of
-  the cloth eroded). The 12 t craft reaches 2397 K on the long Mun return, right at the edge of its 2400 K limit.
-  The ribs aren't modelled. Picking it makes the part about 60 kg lighter (232 kg less fixed mass, 173 kg of
-  cloth).
-
 ### LI-900 silica tile
 
 - **Stand-in now:** all rigid shields.
@@ -97,13 +85,38 @@ section).
 - **Real part:** a wing leading edge or nose cap, like RCC.
 - **Part to make:** the same parts as RCC can carry it.
 
+## Placeholders that got their own part
+
+### ADEPT carbon fabric
+
+- **Was on:** the stock inflatable shield (`inflatable_blanket`), which is an inflated stack, not a rib-supported
+  umbrella.
+- **Now on:** the Umbrella shields, 6 m open and 2 m open (`rtpsShieldAdept`, `rtpsShieldAdeptSmall`): carbon
+  cloth on eight ribs that open like an umbrella, 70° from the axis (inspired by NASA's ADEPT). Host class `deployable_rib_fabric`,
+  capabilities `rib_supported_fabric` and `two_sided_radiation`, animation `RTPS_ADEPT_Deploy`, open radius 3 m and
+  1 m. The material requires that class and those capabilities again, so it is offered nowhere else.
+- **Taken off the stock inflatable.** Craft saved with the fabric on it load with the Gen 1 blanket in the editor;
+  vessels already flying keep their fabric.
+- **No unlock of its own any more.** It's the only material of the Umbrella shields, so it is their baseline and comes
+  with the part, at Aerospace Tech (Aerospace Composites with Community Tech Tree).
+- **The rib limit (900 K) is not a bond limit.** The solver has no radiation from the back face of the cloth, so
+  the layer behind it follows the cloth: 1300 to 1800 K on orbital entries and Mun returns. With
+  `structureLimitTemp = 900` every orbital entry would fail. 900 K is the part's `substrateMaxTemp`, the limit of
+  the bare ribs once the cloth is gone. `two_sided_radiation` is a compatibility tag for now, not physics.
+- **In the model:** a 1.5 t craft on the 6 m Umbrella takes both Mun returns with about a quarter of the cloth eroded
+  (2304 K on the steep one); a 4 t craft gets through the long Mun return at 2387 K and fails the steep one; the
+  2 m Umbrella behaves like the 6 m one at the same mass per area. Nothing faster survives
+  (`docs/sources/MISSION_TEST_MATRIX.md`).
+
 ## When a dedicated part exists
 
-1. Send the model and textures (Unity 2019.4 with PartTools), attach nodes, mass, size, which axis is the protected
-   face, which direction is cell 1, the animation name and open radius (ADEPT), and the tech node and cost.
-2. An `RTPS_HOST` for it goes in `data/hosts/`, with the class and capabilities listed above.
+1. The model and textures are exported from Blender to `.mu` and DDS (the Blender source and its exporter are kept
+   outside the repository). With them: attach nodes, mass, size, which axis is the protected face, which direction
+   is cell 1, the animation name and open radius (deployables), and the tech node and cost.
+2. The part goes in `GameData/RealTPS/Parts/<Part>/`, and its `RTPS_HOST` in `data/hosts/realtps-parts.cfg`, with
+   the class and capabilities listed above.
 3. The material gets its `requiredHostCapabilities` back (listed above).
-4. Whether the stock stand-in keeps the material is something to decide then. Taking it off a stock part breaks
-   saved craft that use it on that part, so after a public release it's safer to keep it.
+4. The stock stand-in loses the material: the material doesn't fit it, and the dedicated part replaces it. Saved
+   craft that used it on the stand-in fall back to the stand-in's baseline in the editor.
 5. Run `RtpsTool generate`, `validate` and the tests, and update the simulator rows in
    `docs/sources/MISSION_TEST_MATRIX.md`.
