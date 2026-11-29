@@ -89,14 +89,32 @@ namespace RealTPS.Core.Generation
             return sb.ToString();
         }
 
-        /// <summary><c>PARTUPGRADE</c> nodes for assigned, unlockable materials, on their stock tech node.</summary>
+        /// <summary>
+        /// True when at least one host offers the material as an option (not as its baseline), so that something
+        /// waits for its unlock. A material that is only ever a baseline (the ADEPT fabric on its own parts) is
+        /// available with the part and gets no unlock.
+        /// </summary>
+        public static bool IsOption(MaterialDefinition m, IList<HostDefinition> hosts)
+        {
+            for (int i = 0; i < hosts.Count; i++)
+            {
+                if (hosts[i].Materials.IndexOf(m.Id) > 0)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary><c>PARTUPGRADE</c> nodes for unlockable materials that some host offers as an option, on their stock tech node.</summary>
         public static string Upgrades(MaterialCatalogue catalogue, IList<HostDefinition> hosts)
         {
             var sb = new StringBuilder(Header);
-            sb.Append("//\n// One unlock per assigned material that is not a baseline. Unassigned materials get none.\n");
+            sb.Append("//\n// One unlock per material that some part offers as an option. A material that no part offers, or that is\n");
+            sb.Append("// only ever a part's baseline, gets none.\n");
             foreach (MaterialDefinition m in catalogue.Materials)
             {
-                if (m.UpgradeId.Length == 0 || !IsAssigned(m, hosts))
+                if (m.UpgradeId.Length == 0 || !IsOption(m, hosts))
                 {
                     continue;
                 }
@@ -129,6 +147,52 @@ namespace RealTPS.Core.Generation
             for (int i = 0; i < hosts.Count; i++)
             {
                 AppendHost(sb, catalogue, hosts[i]);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// The enrolment patch of every part RealTPS ships, then the moves of those parts in other tech trees. A
+        /// shipped part whose baseline needs an unlock sits on the baseline's node; when a tree moves that unlock,
+        /// the part moves with it, so its baseline is never locked while the part is available.
+        /// </summary>
+        public static string PartHosts(MaterialCatalogue catalogue, IList<HostDefinition> hosts, IList<TechTreeOverrides> trees)
+        {
+            var sb = new StringBuilder(Header);
+            sb.Append("//\n// Enrolment of the parts RealTPS ships (GameData/RealTPS/Parts). Nothing here matches by wildcard.\n");
+            sb.Append("// Without the RealTPS plugin or B9PartSwitch the parts themselves are not loaded.\n");
+            for (int i = 0; i < hosts.Count; i++)
+            {
+                AppendHost(sb, catalogue, hosts[i]);
+            }
+
+            bool first = true;
+            foreach (TechTreeOverrides tree in trees ?? new TechTreeOverrides[0])
+            {
+                foreach (HostDefinition host in hosts)
+                {
+                    string node = null;
+                    foreach (KeyValuePair<string, string> entry in tree.Nodes)
+                    {
+                        if (entry.Key == host.Materials[0])
+                        {
+                            node = entry.Value;
+                        }
+                    }
+                    if (node == null)
+                    {
+                        continue;
+                    }
+                    if (first)
+                    {
+                        sb.Append("\n// With another tech tree, a part follows the unlock of its baseline material (TechTree/<needs>.cfg).\n");
+                        first = false;
+                    }
+                    sb.Append("\n@PART[").Append(host.PartName).Append("]:NEEDS[").Append(Needs).Append('&').Append(tree.Needs)
+                        .Append("]:FOR[").Append(PassName).Append("]\n{\n");
+                    Line(sb, 1, "@TechRequired", node);
+                    sb.Append("}\n");
+                }
             }
             return sb.ToString();
         }
@@ -249,16 +313,16 @@ namespace RealTPS.Core.Generation
         }
 
         /// <summary>
-        /// The part shown on the unlock: the first host that is always installed (no <c>needs</c>), so the icon
-        /// never names a part of a mod that may be missing; only when no such host offers the material, the first
-        /// host of all.
+        /// The part shown on the unlock: the first host that offers the material as an option and is always installed
+        /// (no <c>needs</c>), so the icon never names a part of a mod that may be missing; only when no such host
+        /// offers it, the first host of all.
         /// </summary>
         private static string FirstHost(MaterialDefinition m, IList<HostDefinition> hosts)
         {
             string any = string.Empty;
             for (int i = 0; i < hosts.Count; i++)
             {
-                if (!hosts[i].Materials.Contains(m.Id))
+                if (hosts[i].Materials.IndexOf(m.Id) <= 0)
                 {
                     continue;
                 }
@@ -276,7 +340,7 @@ namespace RealTPS.Core.Generation
 
         /// <summary>
         /// Extra ModuleManager condition of a material's unlock: empty when a host without <c>needs</c> offers the
-        /// material; otherwise the <c>needs</c> of every host that offers it, joined with '|' (any of them), so that
+        /// material as an option; otherwise the <c>needs</c> of every host that does, joined with '|' (any of them), so that
         /// no unlock appears for a material that no installed part can carry. ModuleManager reads '&amp;' before
         /// '|', so the join is exact when each such host names a single mod.
         /// </summary>
@@ -285,7 +349,7 @@ namespace RealTPS.Core.Generation
             var needs = new List<string>();
             for (int i = 0; i < hosts.Count; i++)
             {
-                if (!hosts[i].Materials.Contains(m.Id))
+                if (hosts[i].Materials.IndexOf(m.Id) <= 0)
                 {
                     continue;
                 }

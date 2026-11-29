@@ -119,7 +119,8 @@ namespace RtpsTool
             {
                 { GeneratedFiles.Resources, PatchGenerator.Resources(repo.Catalogue) },
                 { GeneratedFiles.Unlocks, PatchGenerator.Upgrades(repo.Catalogue, repo.Hosts) },
-                { GeneratedFiles.StockHosts, PatchGenerator.Hosts(repo.Catalogue, repo.Hosts) }
+                { GeneratedFiles.StockHosts, PatchGenerator.Hosts(repo.Catalogue, repo.Hosts.Where(h => !repo.IsShipped(h)).ToList()) },
+                { GeneratedFiles.PartHosts, PatchGenerator.PartHosts(repo.Catalogue, repo.Hosts.Where(repo.IsShipped).ToList(), repo.TechTrees) }
             };
             int stale = 0;
             foreach (KeyValuePair<string, string> file in files)
@@ -166,7 +167,12 @@ namespace RtpsTool
     {
         public string Root;
         public MaterialCatalogue Catalogue;
+
+        /// <summary>Every host: the stock parts first, then the parts RealTPS ships, each group in file order.</summary>
         public List<HostDefinition> Hosts = new List<HostDefinition>();
+
+        /// <summary>The parts RealTPS ships (GameData/RealTPS/Parts), by name, with their tech node.</summary>
+        public Dictionary<string, string> ShippedParts = new Dictionary<string, string>(StringComparer.Ordinal);
         public List<TechTreeOverrides> TechTrees = new List<TechTreeOverrides>();
         public DifficultyPresets Difficulty;
         public List<ValidationIssue> Issues = new List<ValidationIssue>();
@@ -198,6 +204,14 @@ namespace RtpsTool
             repo.Catalogue = MaterialCatalogue.Load(materialNodes);
             repo.Issues.AddRange(repo.Catalogue.Issues);
 
+            var shipped = new List<ShippedPart>();
+            string partDir = Path.Combine(root, ShippedPart.Folder);
+            foreach (string file in Directory.Exists(partDir) ? Directory.GetFiles(partDir, "*.cfg", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal) : Enumerable.Empty<string>())
+            {
+                shipped.AddRange(ShippedPart.Parse(file.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar).Replace(Path.DirectorySeparatorChar, '/'), File.ReadAllText(file), repo.Issues));
+            }
+
+            var hosts = new List<HostDefinition>();
             string hostDir = Path.Combine(root, "data", "hosts");
             foreach (string file in Directory.GetFiles(hostDir, "*.cfg").OrderBy(f => f, StringComparer.Ordinal))
             {
@@ -206,11 +220,19 @@ namespace RtpsTool
                     HostDefinition host = HostDefinition.Parse(node, repo.Issues);
                     if (host != null)
                     {
-                        Compatibility.ValidateHost(host, repo.Catalogue, repo.Issues);
-                        repo.Hosts.Add(host);
+                        hosts.Add(host);
                     }
                 }
             }
+            repo.ShippedParts = ShippedPart.Check(shipped, hosts, repo.Issues);
+            foreach (HostDefinition host in hosts)
+            {
+                string tech;
+                Compatibility.ValidateHost(host, repo.Catalogue, repo.Issues, repo.ShippedParts.TryGetValue(host.PartName, out tech) ? tech : null);
+            }
+            // Stock parts first, so that the unlock of a material keeps showing a stock part as long as one offers it.
+            repo.Hosts.AddRange(hosts.Where(h => !repo.IsShipped(h)));
+            repo.Hosts.AddRange(hosts.Where(repo.IsShipped));
 
             // Unlock nodes of other tech trees: hand-written patches, one file per tree, checked here.
             string treeDir = Path.Combine(root, TechTreeOverrides.Folder);
@@ -240,6 +262,12 @@ namespace RtpsTool
                 }
             }
             return repo;
+        }
+
+        /// <summary>True when the host is a part RealTPS ships rather than a stock or other mod's part.</summary>
+        public bool IsShipped(HostDefinition host)
+        {
+            return ShippedParts.ContainsKey(host.PartName);
         }
     }
 
@@ -367,7 +395,17 @@ namespace RtpsTool
                 new Vehicle { Name = "light probe on a 2.5 m shield (1.0 t)", Host = "HeatShield2", Mass = 1000, DragArea = 5.0, RadiativeArea = 7.8, ShieldDryMass = 500, StockAblator = 800 },
                 new Vehicle { Name = "light payload on a 3.75 m shield (2.5 t)", Host = "HeatShield3", Mass = 2500, DragArea = 11.0, RadiativeArea = 17.0, ShieldDryMass = 1000, StockAblator = 1800 },
                 new Vehicle { Name = "10 m inflatable (12 t)", Host = "InflatableHeatShield", Mass = 12000, DragArea = 85.0, RadiativeArea = 229.0, ShieldDryMass = 1500, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
-                new Vehicle { Name = "10 m inflatable (4 t)", Host = "InflatableHeatShield", Mass = 4000, DragArea = 85.0, RadiativeArea = 229.0, ShieldDryMass = 1500, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 }
+                new Vehicle { Name = "10 m inflatable (4 t)", Host = "InflatableHeatShield", Mass = 4000, DragArea = 85.0, RadiativeArea = 229.0, ShieldDryMass = 1500, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                // Parts RealTPS ships. The 1.25 m, 1.875 m and 2.5 m capsule shields offer only materials and areas the
+                // stock rows above already cover. Deployables: drag area 1.1 and radiative area 3 times the face, as
+                // on the stock inflatable.
+                new Vehicle { Name = "3.75 m capsule (8 t)", Host = "rtpsShieldDragon", Mass = 8000, DragArea = 11.0, RadiativeArea = 17.0, ShieldDryMass = 1000 },
+                new Vehicle { Name = "5 m capsule (14 t)", Host = "rtpsShieldOrion", Mass = 14000, DragArea = 19.6, RadiativeArea = 30.0, ShieldDryMass = 1800 },
+                new Vehicle { Name = "6 m umbrella (1.5 t)", Host = "rtpsShieldAdept", Mass = 1500, DragArea = 28.0, RadiativeArea = 76.0, ShieldDryMass = 260, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                new Vehicle { Name = "6 m umbrella (4 t)", Host = "rtpsShieldAdept", Mass = 4000, DragArea = 28.0, RadiativeArea = 76.0, ShieldDryMass = 260, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                new Vehicle { Name = "2 m umbrella (0.15 t)", Host = "rtpsShieldAdeptSmall", Mass = 150, DragArea = 3.1, RadiativeArea = 8.5, ShieldDryMass = 30, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                new Vehicle { Name = "6 m stacked-ring (1.5 t)", Host = "rtpsShieldLoftid", Mass = 1500, DragArea = 31.0, RadiativeArea = 85.0, ShieldDryMass = 430, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 },
+                new Vehicle { Name = "3 m stacked-ring (0.3 t)", Host = "rtpsShieldIrve", Mass = 300, DragArea = 7.8, RadiativeArea = 21.0, ShieldDryMass = 110, ThermalMassModifier = 7.5, InternalMaxTemp = 3250 }
             };
             var entries = new[]
             {

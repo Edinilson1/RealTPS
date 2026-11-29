@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RealTPS.Core.Cfg;
+using RealTPS.Core.Generation;
 using RealTPS.Core.Hosts;
 using RealTPS.Core.Materials;
 using RealTPS.Core.Physics;
@@ -344,18 +345,32 @@ RTPS_HOST
             return HostDefinition.Parse(CfgParser.Parse(cfg).Nodes[0], issues);
         }
 
-        private static string Host(string part, string needs)
+        /// <summary>A host offering test-ablator (which needs an unlock in <see cref="UnlockOf"/>) after a free baseline.</summary>
+        private static string Host(string part, string needs, string materials = "test-base, test-ablator")
         {
             return "RTPS_HOST\n{\n part = " + part + (needs.Length > 0 ? "\n needs = " + needs : string.Empty)
-                + "\n hostClass = rigid_disc\n partRole = dedicated\n area = 1\n substrateMaxTemp = 1100\n materials = test-ablator\n}";
+                + "\n hostClass = rigid_disc\n partRole = dedicated\n area = 1\n substrateMaxTemp = 1100\n materials = " + materials + "\n}";
         }
 
         private static string UnlockOf(params HostDefinition[] hosts)
         {
-            MaterialCatalogue catalogue = MaterialCatalogue.Load(CfgParser.Parse(
-                TestMaterials.AblatorCfg.Replace("costPerKg = 2", "costPerKg = 2\n    techNode = landing\n    unlockCost = 100")).GetNodes(MaterialParser.NodeName));
+            string baseline = TestMaterials.AblatorCfg.Replace("id = test-ablator", "id = test-base").Replace("RtpsTestAblator", "RtpsTestBase");
+            MaterialCatalogue catalogue = MaterialCatalogue.Load(CfgParser.Parse(baseline
+                + TestMaterials.AblatorCfg.Replace("costPerKg = 2", "costPerKg = 2\n    techNode = landing\n    unlockCost = 100")).GetNodes(MaterialParser.NodeName));
             Assert.DoesNotContain(catalogue.Issues, i => i.IsError);
             return RealTPS.Core.Generation.PatchGenerator.Upgrades(catalogue, hosts);
+        }
+
+        [Fact]
+        public void AnUnlockShowsAPartThatOffersTheMaterialAsAnOption()
+        {
+            // A part whose baseline is the material (a part RealTPS ships) brings it unlocked: it is not the icon,
+            // and alone it creates no unlock at all.
+            var issues = new List<ValidationIssue>();
+            HostDefinition own = ParseHost(Host("OwnShield", "", "test-ablator"), issues);
+            Assert.DoesNotContain("PARTUPGRADE", UnlockOf(own));
+            string text = UnlockOf(own, ParseHost(Host("StockShield", ""), issues));
+            Assert.Contains("partIcon = StockShield", text);
         }
 
         [Fact]
@@ -421,6 +436,51 @@ RTPS_HOST
             issues = new List<ValidationIssue>();
             Compatibility.ValidateHost(ParseHost(HostCfg.Replace("test-ablator, test-tile", "test-tile, test-ablator"), issues), catalogue, issues);
             Assert.Contains(issues, i => i.IsError && i.Message.Contains("must not require an unlock"));
+        }
+
+        [Fact]
+        public void AShippedPartMayStartWithAMaterialThatUnlocksOnItsOwnNode()
+        {
+            MaterialCatalogue catalogue = Catalogue();
+            string node = TestMaterials.Tile().TechNode;
+            string cfg = HostCfg.Replace("test-ablator, test-tile", "test-tile, test-ablator");
+
+            // A part RealTPS ships, on the baseline's node: the baseline is unlocked whenever the part is.
+            var issues = new List<ValidationIssue>();
+            Compatibility.ValidateHost(ParseHost(cfg, issues), catalogue, issues, node);
+            Assert.DoesNotContain(issues, i => i.IsError);
+
+            // The same part on another node would exist without its baseline.
+            issues = new List<ValidationIssue>();
+            Compatibility.ValidateHost(ParseHost(cfg, issues), catalogue, issues, "someOtherNode");
+            Assert.Contains(issues, i => i.IsError && i.Message.Contains("must have TechRequired = " + node));
+
+            // Any other part keeps the plain rule.
+            issues = new List<ValidationIssue>();
+            Compatibility.ValidateHost(ParseHost(cfg, issues), catalogue, issues, null);
+            Assert.Contains(issues, i => i.IsError && i.Message.Contains("must not require an unlock"));
+
+            // A shipped part replaces no stock ablator and needs no other mod.
+            issues = new List<ValidationIssue>();
+            Compatibility.ValidateHost(ParseHost(HostCfg.Replace("area = 1.2", "area = 1.2\n    needs = OtherMod"), issues), catalogue, issues, "start");
+            Assert.Contains(issues, i => i.IsError && i.Message.Contains("ships has no needs"));
+        }
+
+        [Fact]
+        public void AShippedPartWithoutAHostIsReported()
+        {
+            var issues = new List<ValidationIssue>();
+            List<ShippedPart> parts = ShippedPart.Parse("test.cfg",
+                "PART:NEEDS[SomeMod]\n{\n name = shieldA\n TechRequired = start\n}\nPART\n{\n name = shieldB\n}\n@PART[shieldA]\n{\n @mass = 1\n}\n", issues);
+            Assert.Equal(new[] { "shieldA", "shieldB" }, parts.Select(p => p.Name).ToArray());
+            Assert.Contains(issues, i => i.IsError && i.Message.Contains("no TechRequired"));
+
+            issues = new List<ValidationIssue>();
+            HostDefinition host = ParseHost(HostCfg.Replace("TestShield", "shieldA"), issues);
+            Dictionary<string, string> nodes = ShippedPart.Check(parts, new List<HostDefinition> { host }, issues);
+            Assert.Equal("start", nodes["shieldA"]);
+            Assert.Contains(issues, i => i.IsError && i.Subject.Contains("shieldB") && i.Message.Contains("no RTPS_HOST"));
+            Assert.DoesNotContain(issues, i => i.Subject.Contains("shieldA"));
         }
 
         [Fact]

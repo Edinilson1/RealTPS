@@ -20,7 +20,7 @@ heat shield is made of and what happens to it:
 |---|---|---|
 | **Ablators** (cork, Avcoat, PICA, carbon-phenolic...) | The material chars and burns away, taking the heat with it | The material. A cell with nothing left is exposed |
 | **Reusable surfaces** (tiles, TUFROC, RCC, UHTC) | Nothing burns: the surface glows and radiates the heat away, and insulates what's behind it | Nothing, as long as the surface stays below its limits. Above them the surface deteriorates or the part is destroyed. RCC and UHTC lose a thin coating in oxygen atmospheres when they get very hot |
-| **Flexible blankets and fabric** (inflatable shield) | Light insulating layers on a very large, low-density decelerator | Blankets: nothing, they fail by temperature. ADEPT fabric: it slowly erodes and oxidises |
+| **Flexible blankets and fabric** (inflatables, umbrella shield) | Light insulating layers on a very large, low-density decelerator | Blankets: nothing, they fail by temperature. ADEPT fabric: it slowly erodes and oxidises |
 
 ## Cells
 

@@ -81,10 +81,10 @@ RtpsTool commands don't need KSP either.
 Some config files are written by hand, and others are generated from them:
 
 ```
-GameData/RealTPS/Materials/*.cfg  ─┐
-                                   ├─ RtpsTool generate ─►  GameData/RealTPS/Patches/StockHosts.cfg
-data/hosts/*.cfg  ─────────────────┘                        GameData/RealTPS/Resources/MaterialResources.cfg
-                                                            GameData/RealTPS/TechTree/MaterialUnlocks.cfg
+GameData/RealTPS/Materials/*.cfg ──────┐                        GameData/RealTPS/Patches/StockHosts.cfg
+data/hosts/*.cfg ──────────────────────┤                        GameData/RealTPS/Patches/PartHosts.cfg
+GameData/RealTPS/Parts/**/*.cfg ───────┼─ RtpsTool generate ─►  GameData/RealTPS/Resources/MaterialResources.cfg
+GameData/RealTPS/TechTree/<tree>.cfg ──┘                        GameData/RealTPS/TechTree/MaterialUnlocks.cfg
 ```
 
 **The only config files you edit by hand:**
@@ -92,15 +92,16 @@ data/hosts/*.cfg  ─────────────────┘        
 | File | What's in it |
 |---|---|
 | `GameData/RealTPS/Materials/*.cfg` | The materials (`RTPS_MATERIAL`) |
-| `data/hosts/*.cfg` | The parts RealTPS enrols (`RTPS_HOST`), one file per mod |
+| `data/hosts/*.cfg` | The parts RealTPS enrols (`RTPS_HOST`), one file per mod; `realtps-parts.cfg` for the parts RealTPS ships |
+| `GameData/RealTPS/Parts/<part>/*.cfg` | The parts RealTPS ships (`PART`); their models and textures are exported from Blender |
 | `GameData/RealTPS/TechTree/<tree>.cfg` | Unlock nodes for another tech tree (for now, `CommunityTechTree.cfg`); every file there except `MaterialUnlocks.cfg` |
 | `GameData/RealTPS/Patches/Compatibility/<mod>.cfg` | Fixes for another mod that changes an enrolled part (for now, `ReStock.cfg`), one file per mod |
 | `GameData/RealTPS/Localization/<language>.cfg` | In-game text, one file per language |
 | `GameData/RealTPS/Difficulty/DifficultyPresets.cfg` | The values of the Friendly, Realistic and Strict presets |
 | `GameData/RealTPS/RealTPS.version` | The version, for KSP-AVC and CKAN (only changed for releases) |
 
-**Generated, never edited by hand:** `Patches/StockHosts.cfg`, `Resources/MaterialResources.cfg` and
-`TechTree/MaterialUnlocks.cfg`. `generate --check` and a unit test fail when they're out of date.
+**Generated, never edited by hand:** `Patches/StockHosts.cfg`, `Patches/PartHosts.cfg`,
+`Resources/MaterialResources.cfg` and `TechTree/MaterialUnlocks.cfg`. `generate --check` and a unit test fail when they're out of date.
 
 Every parameter of every kind of config is explained, with an example, in `docs/wiki/example.cfg` (a unit test
 keeps it valid) and in the [modding reference](docs/wiki/Modding.md).
@@ -112,6 +113,15 @@ keeps it valid) and in the [modding reference](docs/wiki/Modding.md).
 1. Add an `RTPS_HOST` to `data/hosts/<mod>.cfg` (a new file for another mod, with `needs = <ModName>`), listing
    its materials, with one that needs no unlock first.
 2. Run `generate`, then `validate`, then the tests.
+
+**Add a part of RealTPS's own**
+
+1. Put the `PART` config, the `.mu` and its textures in `GameData/RealTPS/Parts/<Part>/`. The `PART` node carries
+   `:NEEDS[RealTPSRuntime&B9PartSwitch]`; ModuleRtpsShield and the selector come from the generated patch.
+2. Add its `RTPS_HOST` to `data/hosts/realtps-parts.cfg`. The first material may need an unlock if the part's
+   `TechRequired` is that material's `techNode`.
+3. Run `generate`, `validate` and the tests, and add a vehicle for it to the `simulate` matrix when it brings a
+   new size or construction.
 
 Another mod can also enrol its own parts without touching RealTPS, with a part patch (section 3 of
 `docs/wiki/example.cfg`).

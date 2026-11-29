@@ -17,6 +17,11 @@ namespace RealTPS.Core.Generation
         /// <summary>Enrolment patches of the stock host parts.</summary>
         public const string StockHosts = ModFolder + "/Patches/StockHosts.cfg";
 
+        /// <summary>
+        /// Enrolment patches of the parts RealTPS ships (<c>Parts/</c>), and their tech node in other tech trees.
+        /// </summary>
+        public const string PartHosts = ModFolder + "/Patches/PartHosts.cfg";
+
         // Not generated, written by hand and checked instead:
         // - Localization/*.cfg, by LocalizationRules;
         // - TechTree/<needs>.cfg (the unlock nodes of another tech tree), by TechTreeOverrides.

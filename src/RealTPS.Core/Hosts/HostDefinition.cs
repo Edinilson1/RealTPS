@@ -10,7 +10,8 @@ namespace RealTPS.Core.Hosts
 {
     /// <summary>
     /// A part explicitly enrolled as a RealTPS host: its class, protected area, capabilities and the ordered list
-    /// of materials it may carry. The first material is the baseline and must need no unlock.
+    /// of materials it may carry. The first material is the baseline: it needs no unlock, or, on a part RealTPS
+    /// ships (GameData/RealTPS/Parts), it unlocks on the part's own tech node.
     /// </summary>
     public sealed class HostDefinition
     {
@@ -313,7 +314,22 @@ namespace RealTPS.Core.Hosts
         /// <summary>Validates every assignment of a host against the catalogue and the baseline rule.</summary>
         public static void ValidateHost(HostDefinition host, MaterialCatalogue catalogue, List<ValidationIssue> issues)
         {
+            ValidateHost(host, catalogue, issues, null);
+        }
+
+        /// <summary>
+        /// Validates every assignment of a host against the catalogue and the baseline rule. The baseline must be
+        /// usable whenever the part is: it needs no unlock, or, on a part RealTPS ships
+        /// (<paramref name="shippedPartTech"/> is its <c>TechRequired</c>, null for any other part), it unlocks on
+        /// the part's own node.
+        /// </summary>
+        public static void ValidateHost(HostDefinition host, MaterialCatalogue catalogue, List<ValidationIssue> issues, string shippedPartTech)
+        {
             string subject = "host '" + host.PartName + "'";
+            if (shippedPartTech != null && (host.Needs.Length > 0 || host.ReplacesStockAblator))
+            {
+                issues.Add(new ValidationIssue(true, subject, "a part RealTPS ships has no needs and no stock ablator to replace"));
+            }
             for (int i = 0; i < host.Materials.Count; i++)
             {
                 MaterialDefinition material;
@@ -327,9 +343,12 @@ namespace RealTPS.Core.Hosts
                 {
                     issues.Add(new ValidationIssue(true, subject, reason));
                 }
-                if (i == 0 && material.TechNode.Length > 0)
+                if (i == 0 && material.TechNode.Length > 0 && material.TechNode != shippedPartTech)
                 {
-                    issues.Add(new ValidationIssue(true, subject, "baseline material '" + material.Id + "' must not require an unlock"));
+                    issues.Add(new ValidationIssue(true, subject, shippedPartTech == null
+                        ? "baseline material '" + material.Id + "' must not require an unlock"
+                        : "baseline material '" + material.Id + "' unlocks at '" + material.TechNode + "', so the part must have TechRequired = "
+                            + material.TechNode + " (it has '" + shippedPartTech + "'); otherwise the baseline must not require an unlock"));
                 }
                 if (material.HasConsumable && host.ConsumableMass(material) < 0.001)
                 {

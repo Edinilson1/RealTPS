@@ -42,14 +42,24 @@ variation; `RtpsTool simulate --preset NAME` runs any preset, variation included
   than PICA on long and fast entries (6 t capsule, Mun return Pe35: 89 % used and 18 % exposed, PICA 77 %). On
   the KV pods it is the light option: less than half of Avcoat's mass, fine in low orbit and on the steep Mun
   return, out of material sooner than Avcoat on the long one.
-- RCC, UHTC and the ADEPT fabric are placeholders on stock parts
-  (`docs/wiki/Placeholder-parts.md`). RCC sits in the TUFROC niche with a slightly higher limit: light
-  vehicles on large shields come through low-orbit entries, dense capsules and Mun returns do not; nothing
-  insulates the stock shield behind it, so its bond (substrate) reaches 1600 K, under its own 2030 K limit. UHTC,
-  on the two small shields only, survives low orbit even on the heavy 1.25 m capsule (2222 K) and fails on Mun
-  returns (its radiative equilibrium passes 2600 K). The ADEPT fabric on the inflatable takes Mun returns that the
-  blankets cannot (4 t: Pe15 at 2312 K, 24 % eroded); the 12 t craft reaches 2397 K, at the edge of its 2400 K
-  limit, on the long return.
+- RCC and UHTC are placeholders on stock parts (`docs/wiki/Placeholder-parts.md`). RCC sits in the TUFROC niche
+  with a slightly higher limit: light vehicles on large shields come through low-orbit entries, dense capsules and
+  Mun returns do not; nothing insulates the stock shield behind it, so its bond (substrate) reaches 1600 K, under
+  its own 2030 K limit. UHTC, on the two small shields only, survives low orbit even on the heavy 1.25 m capsule
+  (2222 K) and fails on Mun returns (its radiative equilibrium passes 2600 K).
+- The ADEPT fabric is on its own parts now (the 6 m and 2 m Umbrella shields). It takes Mun returns that the blankets cannot:
+  a 1.5 t craft on the 6 m Umbrella comes through both (Pe15 at 2304 K, 24 % eroded), a 4 t craft gets through the
+  long one at 2387 K, at the edge of its 2400 K limit, and fails the steep one. The 2 m Umbrella with 0.15 t (about the
+  same mass per area) behaves like the 6 m one. The layer behind the cloth reaches 1300 to 1800 K, which is why
+  the 900 K rib limit is not used as a bond limit.
+- The parts RealTPS ships weigh what the stock shield of their size weighs. The Tiled (3.75 m, 8 t capsule) and
+  Block (5 m, 14 t capsule) shields load about as much mass per area as the stock 2.5 m capsule: Avcoat and HEEET
+  come through everything up to the fastest returns (where the craft skips); PICA and C-PICA, the light options,
+  use their whole layer on the long Mun return (the craft still comes through) and burn through above
+  interplanetary speed. The Stacked-Ring shields (6 m, 1.5 t; 3 m, 0.3 t) keep
+  the niche of the stock inflatable: low orbit with any blanket, nothing faster. The Laminated, Low-Profile and Dished
+  shields have the areas and materials of the stock 1.25 m, 1.875 m and 2.5 m shields, so the stock rows cover
+  them.
 
 ## Face-on
 
@@ -172,7 +182,6 @@ Face tilted 0 degrees from the direction of travel; each entry is followed by a 
 | ftps-nextel-gen1 | ok 1450K b340 i302 | ok 1725K b435 i309 | ok 1776K b410 i307 | FAIL overtemp @24s b301 | FAIL overtemp @20s b301 | FAIL overtemp @10s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
 | ftps-sic-gen2 | ok 1449K b313 i301 | ok 1716K b348 i305 | ok 1767K b339 i304 | FAIL overtemp @28s b300 | FAIL overtemp @23s b300 | FAIL overtemp @11s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
 | ftps-aerogel-gen3 | ok 1441K b310 i301 | ok 1705K b337 i304 | ok 1756K b330 i303 | FAIL overtemp @34s b301 | FAIL overtemp @26s b300 | FAIL overtemp @12s b300 | FAIL overtemp @6s b300 | FAIL overtemp @4s b300 |
-| adept-carbon-fabric | ok 1416K 0% b1007 i310 | ok 1685K 6% b1510 i336 | ok 1736K 6% b1525 i329 | ok 2397K 58% b2042 i337 | FAIL overtemp @34s 9% b1291 | FAIL overtemp @13s 2% b651 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
 
 ### 10 m inflatable (4 t) on InflatableHeatShield
 
@@ -182,7 +191,64 @@ Face tilted 0 degrees from the direction of travel; each entry is followed by a 
 | ftps-nextel-gen1 | ok 1186K b337 i302 | ok 1531K b413 i307 | ok 1583K b393 i306 | FAIL overtemp @25s b301 | FAIL overtemp @21s b301 | FAIL overtemp @10s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
 | ftps-sic-gen2 | ok 1193K b313 i301 | ok 1528K b341 i304 | ok 1579K b333 i303 | FAIL overtemp @28s b301 | FAIL overtemp @23s b300 | FAIL overtemp @11s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
 | ftps-aerogel-gen3 | ok 1180K b310 i301 | ok 1514K b331 i303 | ok 1564K b325 i303 | FAIL overtemp @38s b301 | FAIL overtemp @27s b300 | FAIL overtemp @12s b300 | FAIL overtemp @6s b300 | FAIL overtemp @4s b300 |
-| adept-carbon-fabric | ok 1155K 0% b856 i309 | ok 1488K 2% b1338 i330 | ok 1540K 2% b1347 i324 | ok 2201K 27% b1795 i328 | ok 2312K 24% b1738 i322 | FAIL overtemp @13s 2% b657 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
+
+### 3.75 m capsule (8 t) on rtpsShieldDragon
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 79 W/cm2, 21 MJ/m2, 50 kPa, 6.1 g | 110 W/cm2, 109 MJ/m2, 28 kPa, 3.4 g | 123 W/cm2, 96 MJ/m2, 30 kPa, 3.7 g | 322 W/cm2, 414 MJ/m2, 23 kPa, 2.8 g | 341 W/cm2, 186 MJ/m2, 46 kPa, 5.7 g | 445 W/cm2, 393 MJ/m2, 32 kPa, 3.9 g | 564 W/cm2, 445 MJ/m2, 57 kPa, 7.0 g | 694 W/cm2, 446 MJ/m2, 104 kPa, 12.8 g |
+| pica | ok 1690K 2% b307 i303 | ok 1765K 14% b334 i312 | ok 1793K 14% b325 i309 | ok 2068K 100% b555 x100% g0.00 i336 | ok 2087K 37% b326 i308 | ok 2174K 89% b552 x51% g0.00 i326 | FAIL burnthrough @138s 100% b618 x100% g0.00 | FAIL burnthrough @107s 100% b631 x100% g0.00 |
+| c-pica | ok 1689K 3% b304 i302 | ok 1765K 16% b321 i308 | ok 1793K 15% b315 i306 | ok 2068K 100% b570 x100% g0.00 i333 | ok 2087K 42% b318 i306 | ok 2174K 100% b589 x100% g0.00 i328 | FAIL burnthrough @99s 100% b505 x100% | FAIL burnthrough @78s 100% b448 x100% |
+| avcoat-5026-39 | ok 1660K 3% b303 i302 | ok 1743K 15% b316 i308 | ok 1778K 14% b312 i306 | ok 2144K 68% b409 i325 | ok 2169K 32% b311 i305 | ok 2297K 67% b377 i317 | skip 2442K 79% b398 i320 | skip 2568K 80% b360 i316 |
+| heeet | ok 1769K 1% b313 i304 | ok 1855K 4% b359 i318 | ok 1883K 3% b344 i314 | ok 2142K 22% b433 i334 | ok 2159K 11% b334 i310 | ok 2238K 25% b391 i322 | skip 2312K 31% b357 i321 | skip 2378K 32% b335 i317 |
+
+### 5 m capsule (14 t) on rtpsShieldOrion
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 80 W/cm2, 22 MJ/m2, 50 kPa, 6.1 g | 111 W/cm2, 111 MJ/m2, 28 kPa, 3.4 g | 123 W/cm2, 97 MJ/m2, 30 kPa, 3.7 g | 318 W/cm2, 413 MJ/m2, 23 kPa, 2.8 g | 337 W/cm2, 185 MJ/m2, 46 kPa, 5.7 g | 439 W/cm2, 389 MJ/m2, 32 kPa, 3.9 g | 555 W/cm2, 453 MJ/m2, 57 kPa, 7.0 g | 683 W/cm2, 450 MJ/m2, 104 kPa, 12.8 g |
+| avcoat-5026-39 | ok 1658K 3% b303 i302 | ok 1741K 15% b316 i308 | ok 1775K 14% b312 i306 | ok 2143K 67% b402 i324 | ok 2169K 31% b311 i305 | ok 2297K 67% b373 i317 | skip 2442K 79% b404 i320 | skip 2568K 80% b361 i316 |
+| pica | ok 1688K 2% b307 i303 | ok 1763K 14% b334 i312 | ok 1791K 13% b325 i309 | ok 2067K 87% b547 x51% g0.00 i334 | ok 2087K 37% b326 i308 | ok 2174K 83% b539 x18% g0.00 i325 | FAIL burnthrough @140s 100% b616 x100% g0.00 | FAIL burnthrough @108s 100% b628 x100% g0.00 |
+| heeet | ok 1767K 1% b313 i304 | ok 1853K 4% b358 i318 | ok 1880K 3% b344 i313 | ok 2141K 22% b428 i332 | ok 2159K 11% b334 i310 | ok 2238K 25% b388 i322 | skip 2312K 31% b359 i321 | skip 2378K 32% b336 i317 |
+
+### 6 m umbrella (1.5 t) on rtpsShieldAdept
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 23 W/cm2, 7 MJ/m2, 3 kPa, 4.8 g | 27 W/cm2, 30 MJ/m2, 2 kPa, 2.8 g | 31 W/cm2, 26 MJ/m2, 2 kPa, 3.1 g | 123 W/cm2, 65 MJ/m2, 3 kPa, 4.2 g | 150 W/cm2, 54 MJ/m2, 5 kPa, 7.0 g | 250 W/cm2, 17 MJ/m2, 1 kPa, 1.1 g | 543 W/cm2, 14 MJ/m2, 1 kPa, 1.1 g | 829 W/cm2, 14 MJ/m2, 0 kPa, 0.6 g |
+| adept-carbon-fabric | ok 1147K 0% b851 i318 | ok 1483K 2% b1334 i360 | ok 1534K 2% b1343 i348 | ok 2194K 26% b1788 i357 | ok 2304K 24% b1731 i344 | FAIL overtemp @13s 2% b657 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
+
+### 6 m umbrella (4 t) on rtpsShieldAdept
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 34 W/cm2, 10 MJ/m2, 8 kPa, 5.3 g | 43 W/cm2, 46 MJ/m2, 5 kPa, 3.0 g | 49 W/cm2, 40 MJ/m2, 5 kPa, 3.3 g | 170 W/cm2, 109 MJ/m2, 5 kPa, 3.3 g | 188 W/cm2, 31 MJ/m2, 3 kPa, 1.7 g | 255 W/cm2, 17 MJ/m2, 1 kPa, 0.5 g | 546 W/cm2, 14 MJ/m2, 1 kPa, 0.4 g | 830 W/cm2, 14 MJ/m2, 0 kPa, 0.3 g |
+| adept-carbon-fabric | ok 1404K 0% b1000 i320 | ok 1676K 6% b1504 i372 | ok 1727K 6% b1518 i357 | ok 2387K 56% b2032 i373 | FAIL overtemp @34s 9% b1297 | FAIL overtemp @13s 2% b651 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
+
+### 2 m umbrella (0.15 t) on rtpsShieldAdeptSmall
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 22 W/cm2, 6 MJ/m2, 3 kPa, 4.8 g | 26 W/cm2, 29 MJ/m2, 2 kPa, 2.8 g | 30 W/cm2, 25 MJ/m2, 2 kPa, 3.1 g | 119 W/cm2, 63 MJ/m2, 3 kPa, 4.3 g | 145 W/cm2, 52 MJ/m2, 4 kPa, 7.1 g | 250 W/cm2, 17 MJ/m2, 1 kPa, 1.2 g | 543 W/cm2, 14 MJ/m2, 1 kPa, 1.1 g | 829 W/cm2, 14 MJ/m2, 0 kPa, 0.7 g |
+| adept-carbon-fabric | ok 1124K 0% b838 i317 | ok 1467K 2% b1320 i357 | ok 1518K 2% b1328 i346 | ok 2177K 24% b1767 i353 | ok 2285K 22% b1708 i342 | FAIL overtemp @13s 2% b658 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
+
+### 6 m stacked-ring (1.5 t) on rtpsShieldLoftid
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 23 W/cm2, 7 MJ/m2, 3 kPa, 4.8 g | 27 W/cm2, 30 MJ/m2, 2 kPa, 2.8 g | 31 W/cm2, 26 MJ/m2, 2 kPa, 3.1 g | 89 W/cm2, 11 MJ/m2, 0 kPa, 0.7 g | 103 W/cm2, 11 MJ/m2, 1 kPa, 0.9 g | 218 W/cm2, 10 MJ/m2, 0 kPa, 0.7 g | 419 W/cm2, 9 MJ/m2, 0 kPa, 0.6 g | 613 W/cm2, 9 MJ/m2, 0 kPa, 0.3 g |
+| ftps-nextel-gen1 | ok 1175K b337 i303 | ok 1524K b413 i309 | ok 1575K b393 i307 | FAIL overtemp @25s b301 | FAIL overtemp @21s b301 | FAIL overtemp @10s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
+| ftps-sic-gen2 | ok 1182K b313 i302 | ok 1520K b341 i305 | ok 1571K b333 i304 | FAIL overtemp @28s b301 | FAIL overtemp @23s b300 | FAIL overtemp @11s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
+| ftps-aerogel-gen3 | ok 1169K b310 i301 | ok 1506K b332 i304 | ok 1557K b326 i303 | FAIL overtemp @38s b301 | FAIL overtemp @27s b300 | FAIL overtemp @12s b300 | FAIL overtemp @6s b300 | FAIL overtemp @4s b300 |
+
+### 3 m stacked-ring (0.3 t) on rtpsShieldIrve
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 21 W/cm2, 6 MJ/m2, 3 kPa, 4.7 g | 25 W/cm2, 27 MJ/m2, 2 kPa, 2.8 g | 29 W/cm2, 23 MJ/m2, 2 kPa, 3.1 g | 88 W/cm2, 11 MJ/m2, 0 kPa, 0.8 g | 102 W/cm2, 11 MJ/m2, 1 kPa, 1.0 g | 217 W/cm2, 10 MJ/m2, 0 kPa, 0.8 g | 418 W/cm2, 9 MJ/m2, 0 kPa, 0.7 g | 613 W/cm2, 9 MJ/m2, 0 kPa, 0.4 g |
+| ftps-nextel-gen1 | ok 1127K b335 i303 | ok 1490K b409 i309 | ok 1541K b389 i307 | FAIL overtemp @25s b301 | FAIL overtemp @21s b301 | FAIL overtemp @10s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
+| ftps-sic-gen2 | ok 1136K b313 i302 | ok 1488K b340 i305 | ok 1538K b332 i304 | FAIL overtemp @28s b301 | FAIL overtemp @23s b300 | FAIL overtemp @11s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
+| ftps-aerogel-gen3 | ok 1122K b310 i301 | ok 1472K b331 i304 | ok 1523K b325 i303 | FAIL overtemp @40s b301 | FAIL overtemp @28s b301 | FAIL overtemp @12s b300 | FAIL overtemp @6s b300 | FAIL overtemp @4s b300 |
 
 ## Face tilted 12 degrees
 
@@ -241,8 +307,8 @@ Face tilted 12 degrees from the direction of travel; each entry is followed by a
 | carbon-phenolic | ok 1752K 0% b318 i306 | ok 1840K 2% b377 i322 | ok 1867K 2% b358 i317 | ok 2137K 11% b426 i333 | ok 2164K 6% b344 i313 | ok 2244K 13% b387 i323 | ok 2318K 100% b553 x100% g0.00 i364 | skip 2384K 18% b360 i323 |
 | sirca-15 | ok 1614K 10% b302 i302 | ok 1724K 51% b319 i308 | ok 1762K 46% b313 i306 | FAIL overtemp @46s 23% b300 | FAIL overtemp @31s 14% b300 | FAIL overtemp @9s 3% b300 | FAIL overtemp @4s 2% b300 | FAIL overtemp @2s 1% b300 |
 | silica-tile-li900 | FAIL overtemp @59s b300 g0.77 | FAIL overtemp @177s b301 g0.25 | FAIL overtemp @103s b300 g0.45 | FAIL overtemp @15s b300 g0.93 | FAIL overtemp @11s b300 g0.95 | FAIL overtemp @5s b300 g0.98 | FAIL overtemp @2s b300 g0.99 | FAIL overtemp @1s b300 |
-| pica | ok 1668K 2% b307 i304 | ok 1741K 13% b334 i315 | ok 1769K 12% b325 i311 | ok 2054K 64% b462 g0.94 i332 | ok 2085K 35% b326 i310 | ok 2173K 72% b469 g0.93 i326 | FAIL detached @230s 100% b609 x100% g0.00 | skip 2335K 99% b633 x94% g0.00 i357 |
-| c-pica | ok 1668K 2% b304 i303 | ok 1741K 15% b321 i311 | ok 1768K 14% b316 i308 | ok 2054K 73% b457 g0.97 i328 | ok 2085K 40% b318 i307 | ok 2174K 81% b516 g0.38 i324 | FAIL detached @179s 100% b628 x100% g0.00 | FAIL burnthrough @119s 100% b633 x100% g0.00 |
+| pica | ok 1668K 2% b307 i304 | ok 1741K 13% b334 i315 | ok 1769K 12% b325 i311 | ok 2054K 64% b462 g0.94 i332 | ok 2085K 35% b326 i310 | ok 2173K 72% b469 g0.93 i326 | FAIL burnthrough @230s 100% b609 x100% g0.00 | skip 2335K 99% b633 x94% g0.00 i357 |
+| c-pica | ok 1668K 2% b304 i303 | ok 1741K 15% b321 i311 | ok 1768K 14% b316 i308 | ok 2054K 73% b457 g0.97 i328 | ok 2085K 40% b318 i307 | ok 2174K 81% b516 g0.38 i324 | FAIL burnthrough @179s 100% b628 x100% g0.00 | FAIL burnthrough @119s 100% b633 x100% g0.00 |
 | tufroc | ok 1899K b304 g0.96 i303 | FAIL overtemp @208s b304 g0.30 | FAIL overtemp @126s b302 g0.50 | FAIL overtemp @21s b300 g0.77 | FAIL overtemp @16s b300 g0.84 | FAIL overtemp @6s b300 g0.97 | FAIL overtemp @3s b300 g0.99 | FAIL overtemp @1s b300 |
 | intumescent-composite | ok 1515K 4% b304 i302 | ok 1625K 20% b321 i310 | ok 1665K 18% b315 i308 | ok 2150K 68% b411 i325 | ok 2210K 35% b316 i307 | ok 2388K 66% b377 i318 | ok 2563K 97% b583 x82% g0.00 i359 | FAIL overtemp @3s 1% b300 |
 | reinforced-carbon-carbon | ok 1937K 0% b1226 i323 | FAIL overtemp @210s 1% b1622 | FAIL overtemp @127s 1% b1508 | FAIL overtemp @21s 0% b721 | FAIL overtemp @16s 0% b611 | FAIL overtemp @6s 0% b422 | FAIL overtemp @3s 0% b349 | FAIL overtemp @1s 0% b321 |
@@ -305,7 +371,6 @@ Face tilted 12 degrees from the direction of travel; each entry is followed by a
 | ftps-nextel-gen1 | ok 1450K b340 i302 | ok 1725K b435 i309 | ok 1776K b410 i307 | FAIL overtemp @24s b301 | FAIL overtemp @20s b301 | FAIL overtemp @10s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
 | ftps-sic-gen2 | ok 1449K b313 i301 | ok 1716K b348 i305 | ok 1767K b339 i304 | FAIL overtemp @28s b300 | FAIL overtemp @23s b300 | FAIL overtemp @11s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
 | ftps-aerogel-gen3 | ok 1441K b310 i301 | ok 1705K b337 i304 | ok 1756K b330 i303 | FAIL overtemp @34s b301 | FAIL overtemp @26s b300 | FAIL overtemp @12s b300 | FAIL overtemp @6s b300 | FAIL overtemp @4s b300 |
-| adept-carbon-fabric | ok 1416K 0% b1007 i310 | ok 1685K 6% b1510 i336 | ok 1736K 6% b1526 i329 | ok 2397K 58% b2045 i337 | FAIL overtemp @34s 9% b1292 | FAIL overtemp @13s 2% b651 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
 
 ### 10 m inflatable (4 t) on InflatableHeatShield
 
@@ -315,4 +380,61 @@ Face tilted 12 degrees from the direction of travel; each entry is followed by a
 | ftps-nextel-gen1 | ok 1186K b337 i302 | ok 1531K b413 i307 | ok 1583K b393 i306 | FAIL overtemp @25s b301 | FAIL overtemp @21s b301 | FAIL overtemp @10s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
 | ftps-sic-gen2 | ok 1193K b313 i301 | ok 1528K b341 i304 | ok 1579K b333 i303 | FAIL overtemp @28s b301 | FAIL overtemp @23s b300 | FAIL overtemp @11s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
 | ftps-aerogel-gen3 | ok 1180K b310 i301 | ok 1514K b331 i303 | ok 1564K b325 i303 | FAIL overtemp @38s b301 | FAIL overtemp @27s b300 | FAIL overtemp @12s b300 | FAIL overtemp @6s b300 | FAIL overtemp @4s b300 |
-| adept-carbon-fabric | ok 1155K 0% b856 i309 | ok 1488K 2% b1338 i330 | ok 1540K 2% b1347 i324 | ok 2201K 27% b1796 i328 | ok 2312K 24% b1740 i322 | FAIL overtemp @13s 2% b657 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
+
+### 3.75 m capsule (8 t) on rtpsShieldDragon
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 79 W/cm2, 21 MJ/m2, 50 kPa, 6.1 g | 110 W/cm2, 109 MJ/m2, 28 kPa, 3.4 g | 123 W/cm2, 96 MJ/m2, 30 kPa, 3.7 g | 322 W/cm2, 414 MJ/m2, 23 kPa, 2.8 g | 341 W/cm2, 186 MJ/m2, 46 kPa, 5.7 g | 445 W/cm2, 393 MJ/m2, 32 kPa, 3.9 g | 564 W/cm2, 458 MJ/m2, 57 kPa, 7.0 g | 694 W/cm2, 455 MJ/m2, 104 kPa, 12.8 g |
+| pica | ok 1690K 2% b307 i303 | ok 1765K 14% b334 i312 | ok 1793K 14% b325 i309 | ok 2068K 90% b566 x69% g0.00 i336 | ok 2087K 37% b327 i308 | ok 2174K 88% b577 x51% g0.00 i327 | skip 2259K 99% b633 x94% g0.00 i339 | skip 2335K 98% b636 x82% g0.00 i330 |
+| c-pica | ok 1689K 3% b304 i302 | ok 1765K 16% b321 i308 | ok 1793K 15% b315 i306 | ok 2068K 93% b579 x69% g0.00 i335 | ok 2087K 42% b319 i306 | ok 2174K 94% b614 x69% g0.00 i329 | FAIL burnthrough @118s 100% b522 x100% g0.99 | FAIL burnthrough @85s 100% b433 x100% |
+| avcoat-5026-39 | ok 1660K 3% b303 i302 | ok 1743K 15% b316 i308 | ok 1778K 14% b312 i306 | ok 2144K 68% b429 i325 | ok 2169K 32% b312 i305 | ok 2297K 67% b393 i317 | skip 2442K 79% b458 i320 | skip 2568K 80% b407 i316 |
+| heeet | ok 1769K 1% b313 i304 | ok 1855K 4% b359 i318 | ok 1883K 3% b344 i314 | ok 2142K 22% b436 i334 | ok 2159K 11% b335 i310 | ok 2238K 25% b393 i322 | skip 2312K 31% b359 i321 | skip 2378K 32% b337 i317 |
+
+### 5 m capsule (14 t) on rtpsShieldOrion
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 80 W/cm2, 22 MJ/m2, 50 kPa, 6.1 g | 111 W/cm2, 111 MJ/m2, 28 kPa, 3.4 g | 123 W/cm2, 97 MJ/m2, 30 kPa, 3.7 g | 318 W/cm2, 413 MJ/m2, 23 kPa, 2.8 g | 337 W/cm2, 185 MJ/m2, 46 kPa, 5.7 g | 439 W/cm2, 389 MJ/m2, 32 kPa, 3.9 g | 555 W/cm2, 453 MJ/m2, 57 kPa, 7.0 g | 683 W/cm2, 450 MJ/m2, 104 kPa, 12.8 g |
+| avcoat-5026-39 | ok 1658K 3% b303 i302 | ok 1741K 15% b316 i308 | ok 1775K 14% b312 i306 | ok 2143K 67% b420 i324 | ok 2169K 31% b312 i305 | ok 2297K 67% b387 i317 | skip 2442K 79% b465 g0.99 i320 | skip 2568K 80% b409 i316 |
+| pica | ok 1688K 2% b307 i303 | ok 1763K 14% b334 i312 | ok 1791K 13% b325 i309 | ok 2067K 86% b564 x57% g0.00 i334 | ok 2087K 37% b327 i308 | ok 2174K 86% b573 x43% g0.00 i326 | skip 2259K 99% b637 x94% g0.00 i340 | skip 2335K 98% b633 x82% g0.00 i330 |
+| heeet | ok 1767K 1% b313 i304 | ok 1853K 4% b359 i318 | ok 1880K 3% b344 i313 | ok 2141K 22% b431 i332 | ok 2159K 11% b335 i310 | ok 2238K 25% b391 i322 | skip 2312K 31% b362 i321 | skip 2378K 32% b338 i317 |
+
+### 6 m umbrella (1.5 t) on rtpsShieldAdept
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 23 W/cm2, 7 MJ/m2, 3 kPa, 4.8 g | 27 W/cm2, 30 MJ/m2, 2 kPa, 2.8 g | 31 W/cm2, 26 MJ/m2, 2 kPa, 3.1 g | 123 W/cm2, 65 MJ/m2, 3 kPa, 4.2 g | 150 W/cm2, 54 MJ/m2, 5 kPa, 7.0 g | 250 W/cm2, 17 MJ/m2, 1 kPa, 1.1 g | 543 W/cm2, 14 MJ/m2, 1 kPa, 1.1 g | 829 W/cm2, 14 MJ/m2, 0 kPa, 0.6 g |
+| adept-carbon-fabric | ok 1147K 0% b851 i318 | ok 1483K 2% b1334 i360 | ok 1534K 2% b1343 i348 | ok 2194K 26% b1789 i357 | ok 2304K 24% b1732 i344 | FAIL overtemp @13s 2% b657 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
+
+### 6 m umbrella (4 t) on rtpsShieldAdept
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 34 W/cm2, 10 MJ/m2, 8 kPa, 5.3 g | 43 W/cm2, 46 MJ/m2, 5 kPa, 3.0 g | 49 W/cm2, 40 MJ/m2, 5 kPa, 3.3 g | 170 W/cm2, 109 MJ/m2, 5 kPa, 3.3 g | 188 W/cm2, 31 MJ/m2, 3 kPa, 1.7 g | 255 W/cm2, 17 MJ/m2, 1 kPa, 0.5 g | 546 W/cm2, 14 MJ/m2, 1 kPa, 0.4 g | 830 W/cm2, 14 MJ/m2, 0 kPa, 0.3 g |
+| adept-carbon-fabric | ok 1404K 0% b1000 i320 | ok 1676K 6% b1504 i372 | ok 1727K 6% b1518 i357 | ok 2387K 56% b2034 i373 | FAIL overtemp @34s 9% b1297 | FAIL overtemp @13s 2% b651 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
+
+### 2 m umbrella (0.15 t) on rtpsShieldAdeptSmall
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 22 W/cm2, 6 MJ/m2, 3 kPa, 4.8 g | 26 W/cm2, 29 MJ/m2, 2 kPa, 2.8 g | 30 W/cm2, 25 MJ/m2, 2 kPa, 3.1 g | 119 W/cm2, 63 MJ/m2, 3 kPa, 4.3 g | 145 W/cm2, 52 MJ/m2, 4 kPa, 7.1 g | 250 W/cm2, 17 MJ/m2, 1 kPa, 1.2 g | 543 W/cm2, 14 MJ/m2, 1 kPa, 1.1 g | 829 W/cm2, 14 MJ/m2, 0 kPa, 0.7 g |
+| adept-carbon-fabric | ok 1124K 0% b838 i317 | ok 1467K 2% b1320 i357 | ok 1518K 2% b1328 i346 | ok 2177K 24% b1768 i353 | ok 2285K 22% b1710 i342 | FAIL overtemp @13s 2% b658 | FAIL overtemp @7s 1% b452 | FAIL overtemp @4s 0% b392 |
+
+### 6 m stacked-ring (1.5 t) on rtpsShieldLoftid
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 23 W/cm2, 7 MJ/m2, 3 kPa, 4.8 g | 27 W/cm2, 30 MJ/m2, 2 kPa, 2.8 g | 31 W/cm2, 26 MJ/m2, 2 kPa, 3.1 g | 89 W/cm2, 11 MJ/m2, 0 kPa, 0.7 g | 103 W/cm2, 11 MJ/m2, 1 kPa, 0.9 g | 218 W/cm2, 10 MJ/m2, 0 kPa, 0.7 g | 419 W/cm2, 9 MJ/m2, 0 kPa, 0.6 g | 613 W/cm2, 9 MJ/m2, 0 kPa, 0.3 g |
+| ftps-nextel-gen1 | ok 1175K b337 i303 | ok 1524K b413 i309 | ok 1575K b393 i307 | FAIL overtemp @25s b301 | FAIL overtemp @21s b301 | FAIL overtemp @10s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
+| ftps-sic-gen2 | ok 1182K b313 i302 | ok 1520K b341 i305 | ok 1571K b333 i304 | FAIL overtemp @28s b301 | FAIL overtemp @23s b300 | FAIL overtemp @11s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
+| ftps-aerogel-gen3 | ok 1169K b310 i301 | ok 1506K b332 i304 | ok 1557K b326 i303 | FAIL overtemp @38s b301 | FAIL overtemp @27s b300 | FAIL overtemp @12s b300 | FAIL overtemp @6s b300 | FAIL overtemp @4s b300 |
+
+### 3 m stacked-ring (0.3 t) on rtpsShieldIrve
+
+| Material | Suborbital 1.5 | LKO shallow | LKO steep | Mun return Pe35 | Mun return Pe15 | Interplanetary 4.2 | High energy 5.5 | Extreme 7.0 |
+|---|---|---|---|---|---|---|---|---|
+| *environment (first row's case)* | 21 W/cm2, 6 MJ/m2, 3 kPa, 4.7 g | 25 W/cm2, 27 MJ/m2, 2 kPa, 2.8 g | 29 W/cm2, 23 MJ/m2, 2 kPa, 3.1 g | 88 W/cm2, 11 MJ/m2, 0 kPa, 0.8 g | 102 W/cm2, 11 MJ/m2, 1 kPa, 1.0 g | 217 W/cm2, 10 MJ/m2, 0 kPa, 0.8 g | 418 W/cm2, 9 MJ/m2, 0 kPa, 0.7 g | 613 W/cm2, 9 MJ/m2, 0 kPa, 0.4 g |
+| ftps-nextel-gen1 | ok 1127K b335 i303 | ok 1490K b409 i309 | ok 1541K b389 i307 | FAIL overtemp @25s b301 | FAIL overtemp @21s b301 | FAIL overtemp @10s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
+| ftps-sic-gen2 | ok 1136K b313 i302 | ok 1488K b340 i305 | ok 1538K b332 i304 | FAIL overtemp @28s b301 | FAIL overtemp @23s b300 | FAIL overtemp @11s b300 | FAIL overtemp @6s b300 | FAIL overtemp @3s b300 |
+| ftps-aerogel-gen3 | ok 1122K b310 i301 | ok 1472K b331 i304 | ok 1523K b325 i303 | FAIL overtemp @40s b301 | FAIL overtemp @28s b301 | FAIL overtemp @12s b300 | FAIL overtemp @6s b300 | FAIL overtemp @4s b300 |

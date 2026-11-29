@@ -40,6 +40,18 @@ namespace RealTPS.Core.Tests
             return MaterialCatalogue.Load(nodes);
         }
 
+        private static List<ShippedPart> LoadShippedParts(List<ValidationIssue> issues)
+        {
+            var parts = new List<ShippedPart>();
+            string folder = Path.Combine(Root, ShippedPart.Folder);
+            foreach (string file in Directory.Exists(folder) ? Directory.GetFiles(folder, "*.cfg", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).ToArray() : new string[0])
+            {
+                parts.AddRange(ShippedPart.Parse(Path.GetFileName(file), File.ReadAllText(file), issues));
+            }
+            return parts;
+        }
+
+        /// <summary>Every host, validated: the stock parts first, then the parts RealTPS ships (as RtpsTool orders them).</summary>
         private static List<HostDefinition> LoadHosts(MaterialCatalogue catalogue, List<ValidationIssue> issues)
         {
             var hosts = new List<HostDefinition>();
@@ -49,11 +61,40 @@ namespace RealTPS.Core.Tests
                 {
                     HostDefinition host = HostDefinition.Parse(node, issues);
                     Assert.NotNull(host);
-                    Compatibility.ValidateHost(host, catalogue, issues);
                     hosts.Add(host);
                 }
             }
-            return hosts;
+            Dictionary<string, string> shipped = ShippedPart.Check(LoadShippedParts(issues), hosts, issues);
+            foreach (HostDefinition host in hosts)
+            {
+                string tech;
+                Compatibility.ValidateHost(host, catalogue, issues, shipped.TryGetValue(host.PartName, out tech) ? tech : null);
+            }
+            return hosts.Where(h => !shipped.ContainsKey(h.PartName)).Concat(hosts.Where(h => shipped.ContainsKey(h.PartName))).ToList();
+        }
+
+        private static HashSet<string> ShippedNames()
+        {
+            return new HashSet<string>(LoadShippedParts(new List<ValidationIssue>()).Select(p => p.Name), StringComparer.Ordinal);
+        }
+
+        private static List<TechTreeOverrides> LoadTrees(MaterialCatalogue catalogue)
+        {
+            string folder = Path.Combine(Root, TechTreeOverrides.Folder);
+            var issues = new List<ValidationIssue>();
+            List<TechTreeOverrides> trees = Directory.GetFiles(folder, "*.cfg").Where(TechTreeOverrides.IsOverrideFile).OrderBy(f => f, StringComparer.Ordinal)
+                .Select(f => TechTreeOverrides.Load(Path.GetFileName(f), File.ReadAllText(f), catalogue, issues))
+                .ToList();
+            Assert.Empty(issues.Select(i => i.ToString()));
+            return trees;
+        }
+
+        /// <summary>The enrolment patches of both generated host files (the tech tree moves of the shipped parts are left out).</summary>
+        private static List<CfgNode> EnrolmentPatches()
+        {
+            return CfgParser.Parse(Read(GeneratedFiles.StockHosts)).Nodes
+                .Concat(CfgParser.Parse(Read(GeneratedFiles.PartHosts)).Nodes.Where(n => n.GetNodes("MODULE").Count > 0))
+                .ToList();
         }
 
         private static string Read(string relative)
@@ -132,7 +173,52 @@ namespace RealTPS.Core.Tests
             List<HostDefinition> hosts = LoadHosts(catalogue, new List<ValidationIssue>());
             Assert.Equal(PatchGenerator.Resources(catalogue), Read(GeneratedFiles.Resources));
             Assert.Equal(PatchGenerator.Upgrades(catalogue, hosts), Read(GeneratedFiles.Unlocks));
-            Assert.Equal(PatchGenerator.Hosts(catalogue, hosts), Read(GeneratedFiles.StockHosts));
+            HashSet<string> shipped = ShippedNames();
+            Assert.Equal(PatchGenerator.Hosts(catalogue, hosts.Where(h => !shipped.Contains(h.PartName)).ToList()), Read(GeneratedFiles.StockHosts));
+            Assert.Equal(PatchGenerator.PartHosts(catalogue, hosts.Where(h => shipped.Contains(h.PartName)).ToList(), LoadTrees(catalogue)), Read(GeneratedFiles.PartHosts));
+        }
+
+        [Fact]
+        public void EveryShippedPartIsEnrolledAndHasItsBaselineWheneverItExists()
+        {
+            MaterialCatalogue catalogue = LoadCatalogue();
+            var issues = new List<ValidationIssue>();
+            List<ShippedPart> parts = LoadShippedParts(issues);
+            List<HostDefinition> hosts = LoadHosts(catalogue, issues);
+            Assert.Empty(issues.Select(i => i.ToString()));
+            Assert.NotEmpty(parts);
+            List<TechTreeOverrides> trees = LoadTrees(catalogue);
+            CfgNode generated = CfgParser.Parse(Read(GeneratedFiles.PartHosts));
+            foreach (ShippedPart part in parts)
+            {
+                HostDefinition host = Assert.Single(hosts, h => h.PartName == part.Name);
+                MaterialDefinition baseline;
+                Assert.True(catalogue.TryGet(host.Materials[0], out baseline));
+                // The baseline needs no unlock, or unlocks on the part's own node in the stock tree...
+                Assert.True(baseline.TechNode.Length == 0 || baseline.TechNode == part.TechRequired, part.Name);
+                foreach (TechTreeOverrides tree in trees)
+                {
+                    // ...and in every other tree, where the part follows its baseline.
+                    string moved = tree.Nodes.Where(e => e.Key == baseline.Id).Select(e => e.Value).SingleOrDefault();
+                    CfgNode patch = generated.Nodes.SingleOrDefault(n => n.Name == "@PART[" + part.Name + "]:NEEDS[" + PatchGenerator.Needs + "&" + tree.Needs + "]:FOR[" + PatchGenerator.PassName + "]");
+                    Assert.Equal(moved, patch == null ? null : patch.GetValue("@TechRequired"));
+                }
+            }
+        }
+
+        [Fact]
+        public void AMaterialThatIsOnlyEverABaselineHasNoUnlock()
+        {
+            // The ADEPT fabric is the baseline of the ADEPT parts and offered nowhere else: the part brings it, and
+            // an unlock would be bought for nothing.
+            MaterialCatalogue catalogue = LoadCatalogue();
+            List<HostDefinition> hosts = LoadHosts(catalogue, new List<ValidationIssue>());
+            MaterialDefinition fabric;
+            Assert.True(catalogue.TryGet("adept-carbon-fabric", out fabric));
+            Assert.NotEqual(string.Empty, fabric.UpgradeId);
+            Assert.True(PatchGenerator.IsAssigned(fabric, hosts));
+            Assert.False(PatchGenerator.IsOption(fabric, hosts));
+            Assert.DoesNotContain(fabric.UpgradeId, Read(GeneratedFiles.Unlocks));
         }
 
         [Fact]
@@ -259,9 +345,9 @@ namespace RealTPS.Core.Tests
         [Fact]
         public void HostPatchesEnrolNamedPartsOnlyAndNeedThePluginAndB9()
         {
-            CfgNode root = CfgParser.Parse(Read(GeneratedFiles.StockHosts));
-            Assert.NotEmpty(root.Nodes);
-            foreach (CfgNode patch in root.Nodes)
+            List<CfgNode> patches = CfgParser.Parse(Read(GeneratedFiles.StockHosts)).Nodes.Concat(CfgParser.Parse(Read(GeneratedFiles.PartHosts)).Nodes).ToList();
+            Assert.NotEmpty(patches);
+            foreach (CfgNode patch in patches)
             {
                 Assert.StartsWith("@PART[", patch.Name);
                 string target = patch.Name.Substring(6, patch.Name.IndexOf(']') - 6);
@@ -296,8 +382,7 @@ namespace RealTPS.Core.Tests
         public void EveryHostHasOneRtpsModuleOneSwitcherAndAnUnrestrictedBaseline()
         {
             MaterialCatalogue catalogue = LoadCatalogue();
-            CfgNode root = CfgParser.Parse(Read(GeneratedFiles.StockHosts));
-            foreach (CfgNode patch in root.Nodes)
+            foreach (CfgNode patch in EnrolmentPatches())
             {
                 List<CfgNode> modules = patch.GetNodes("MODULE");
                 CfgNode shield = modules.Single(m => m.GetValue("name") == PatchGenerator.ModuleName);
@@ -347,8 +432,7 @@ namespace RealTPS.Core.Tests
             }
 
             var required = new HashSet<string>(StringComparer.Ordinal);
-            CfgNode hosts = CfgParser.Parse(Read(GeneratedFiles.StockHosts));
-            foreach (CfgNode patch in hosts.Nodes)
+            foreach (CfgNode patch in EnrolmentPatches())
             {
                 CfgNode switcher = patch.GetNodes("MODULE").Single(m => m.GetValue("name") == "ModuleB9PartSwitch");
                 foreach (CfgNode subtype in switcher.Nodes)

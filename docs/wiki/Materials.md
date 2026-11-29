@@ -15,8 +15,8 @@ their own ([Placeholder parts](Placeholder-parts.md)).
 
 ### Cork-Phenolic
 
-Ground cork in phenolic resin. Cheap and light. **Available from the start.** Stock heat shields and Making History
-pods.
+Ground cork in phenolic resin. Cheap and light. **Available from the start.** Stock heat shields, Making History
+pods, and the Laminated, Low-Profile and Dished shields.
 
 - **Good for:** suborbital hops and returns from low orbit. On a capsule it uses about a third to a half of its
   layer.
@@ -28,7 +28,8 @@ pods.
 ### Phenolic-Fiberglass
 
 Glass cloth and phenolic resin, the heat shield of the first capsules. Heavy, and it lets a lot of heat through.
-**Survivability** (Enhanced Survivability). Stock heat shields and Making History pods.
+**Survivability** (Enhanced Survivability). Stock heat shields, Making History pods, and the Laminated and
+Low-Profile shields, where it's the baseline.
 
 - **Good for:** low orbit, and steep returns from the Mun.
 - **Fails:** a long, shallow Mun return on a heavy capsule (the thin layer that's left lets its bond overheat, and
@@ -36,8 +37,9 @@ Glass cloth and phenolic resin, the heat shield of the first capsules. Heavy, an
 
 ### Avcoat Honeycomb
 
-The Apollo and Orion ablator: resin filled into a honeycomb bonded to the shield. **Landing.** Stock heat shields
-and Making History pods.
+The Apollo and Orion ablator: resin filled into a honeycomb bonded to the shield. **Landing.** Stock heat shields,
+Making History pods, the Laminated, Low-Profile and Tiled shields, and the Dished and Block shields, where it's the
+baseline.
 
 - **Good for:** it's the lunar-return standard. Low orbit barely touches it, Mun returns use about a third to two
   thirds, and interplanetary returns work with some margin for a moderate mass.
@@ -55,8 +57,8 @@ A very light silicone-cork ablator, the heat shield of the Viking, Pathfinder an
 
 ### Carbon-Phenolic
 
-Dense carbon cloth and phenolic resin, used on the probes that went into Jupiter and Venus. **Heavy Landing.**
-Stock heat shields.
+Dense carbon cloth and phenolic resin, used on the probes that went into Jupiter and Venus, and on Hayabusa's small
+return capsule. **Heavy Landing.** Stock heat shields, and the Laminated, Low-Profile and Dished shields.
 
 - **Good for:** everything. In the model it survives every return, even the fastest, usually using only a few
   percent to about a fifth of its layer (the fastest return uses all of it on the small 0.625 m probe).
@@ -74,7 +76,8 @@ A silicone-impregnated ceramic, machined into small tiles. Extremely light and a
 ### PICA
 
 A light carbon ablator (Stardust, Curiosity; Dragon flies a variant of it). A quarter of the density of
-carbon-phenolic, with nearly the same temperature capability. **Meta-Materials.** Stock heat shields.
+carbon-phenolic, with nearly the same temperature capability. **Meta-Materials.** Stock heat shields, the
+Laminated, Low-Profile, Dished and Block shields, and the Tiled shield, where it's the baseline.
 
 - **Good for:** light craft on fast returns. A light probe on a 2.5 m shield survives returns faster than
   interplanetary ones with a good part of its layer left.
@@ -84,8 +87,8 @@ carbon-phenolic, with nearly the same temperature capability. **Meta-Materials.*
 ### Conformal PICA (C-PICA)
 
 PICA on a flexible carbon felt (Varda capsules). It follows curved surfaces, insulates better and is lighter than
-PICA, but it holds less material. **Aerospace Tech** (Aerospace Composites). Stock heat shields and Making History
-pods.
+PICA, but it holds less material. **Aerospace Tech** (Aerospace Composites). Stock heat shields, Making History
+pods, and the Laminated, Low-Profile, Dished and Tiled shields.
 
 - **Good for:** the light option for the Making History pods (low orbit, steep Mun returns), and light craft in
   general.
@@ -94,7 +97,8 @@ pods.
 ### HEEET
 
 A carbon ablator woven in three dimensions, with an insulating layer, made for entries into Venus and the giant
-planets. **Aerospace Tech** (Aerospace Composites). Stock heat shields of 1.25 m and up.
+planets. **Aerospace Tech** (Aerospace Composites). Stock heat shields of 1.25 m and up, and the Tiled and Block
+shields.
 
 - **Good for:** heavy capsules coming back from far away. In the model it survives every return using about a
   third or less, and lets little heat through.
@@ -148,10 +152,11 @@ Science** (Advanced Aerospace Engineering). The 0.625 m and 1.25 m shields only.
   heavy 1.25 m capsule.
 - **Fails:** Mun returns. At the highest temperatures it loses its oxide scale in an oxygen atmosphere.
 
-## Inflatable shield
+## Inflatable and deployable shields
 
-The stock 10 m inflatable heat shield spreads a light craft over a huge area, so the heating per square metre is
-low.
+The stock 10 m inflatable heat shield, the Stacked-Ring inflatables (6 m and 3 m) and the Umbrella shields (6 m
+and 2 m) spread a light craft over a huge area, so the heating per square metre is low. The blankets go on the
+three inflatables, the carbon fabric on the two umbrellas.
 
 ### Ceramic-Cloth Blanket (Gen 1)
 
@@ -175,12 +180,12 @@ Composites).
 - **Good for:** low orbit with the most margin of the three.
 - **Fails:** Mun returns. In my Real Solar System test, the inflatable was destroyed on a Moon return.
 
-### Woven Carbon Fabric (ADEPT) (placeholder)
+### Woven Carbon Fabric (ADEPT)
 
-Carbon cloth stretched over deployable ribs, carried here by the inflatable shield. **Aerospace Tech** (Aerospace
-Composites).
+Carbon cloth stretched over eight ribs that open like an umbrella. The only material of the Umbrella shields (6 m
+and 2 m), so it comes with them: **Aerospace Tech** (Aerospace Composites), with no unlock of its own.
 
-- **Good for:** faster entries than the blankets can take. In the model a 4 t craft survives Mun returns, eroding
-  about a quarter of the cloth. It doesn't oxidise on Duna or Eve.
-- **Fails:** interplanetary returns. A 12 t craft gets through the long Mun return right at the edge of its limit,
-  and fails the steep one.
+- **Good for:** faster entries than the blankets can take. In the model a 1.5 t craft on the 6 m Umbrella takes both
+  Mun returns, eroding about a quarter of the cloth. It doesn't oxidise on Duna or Eve.
+- **Fails:** interplanetary returns. A 4 t craft on the 6 m Umbrella gets through the long Mun return at 2387 K, at
+  the edge of its 2400 K limit, and fails the steep one.
