@@ -345,18 +345,32 @@ RTPS_HOST
             return HostDefinition.Parse(CfgParser.Parse(cfg).Nodes[0], issues);
         }
 
-        private static string Host(string part, string needs)
+        /// <summary>A host offering test-ablator (which needs an unlock in <see cref="UnlockOf"/>) after a free baseline.</summary>
+        private static string Host(string part, string needs, string materials = "test-base, test-ablator")
         {
             return "RTPS_HOST\n{\n part = " + part + (needs.Length > 0 ? "\n needs = " + needs : string.Empty)
-                + "\n hostClass = rigid_disc\n partRole = dedicated\n area = 1\n substrateMaxTemp = 1100\n materials = test-ablator\n}";
+                + "\n hostClass = rigid_disc\n partRole = dedicated\n area = 1\n substrateMaxTemp = 1100\n materials = " + materials + "\n}";
         }
 
         private static string UnlockOf(params HostDefinition[] hosts)
         {
-            MaterialCatalogue catalogue = MaterialCatalogue.Load(CfgParser.Parse(
-                TestMaterials.AblatorCfg.Replace("costPerKg = 2", "costPerKg = 2\n    techNode = landing\n    unlockCost = 100")).GetNodes(MaterialParser.NodeName));
+            string baseline = TestMaterials.AblatorCfg.Replace("id = test-ablator", "id = test-base").Replace("RtpsTestAblator", "RtpsTestBase");
+            MaterialCatalogue catalogue = MaterialCatalogue.Load(CfgParser.Parse(baseline
+                + TestMaterials.AblatorCfg.Replace("costPerKg = 2", "costPerKg = 2\n    techNode = landing\n    unlockCost = 100")).GetNodes(MaterialParser.NodeName));
             Assert.DoesNotContain(catalogue.Issues, i => i.IsError);
             return RealTPS.Core.Generation.PatchGenerator.Upgrades(catalogue, hosts);
+        }
+
+        [Fact]
+        public void AnUnlockShowsAPartThatOffersTheMaterialAsAnOption()
+        {
+            // A part whose baseline is the material (a part RealTPS ships) brings it unlocked: it is not the icon,
+            // and alone it creates no unlock at all.
+            var issues = new List<ValidationIssue>();
+            HostDefinition own = ParseHost(Host("OwnShield", "", "test-ablator"), issues);
+            Assert.DoesNotContain("PARTUPGRADE", UnlockOf(own));
+            string text = UnlockOf(own, ParseHost(Host("StockShield", ""), issues));
+            Assert.Contains("partIcon = StockShield", text);
         }
 
         [Fact]
