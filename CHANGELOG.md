@@ -3,6 +3,35 @@
 All notable changes to RealTPS. Versions follow semantic versioning. Names of files, config nodes and prefixes are
 written as they are today.
 
+## v0.21.0 for KSP 1.12.x
+
+ - 2026-11-29
+
+### Changes since the previous version
+
+* Added: Heat shields of RealTPS's own, modelled in Blender (`Parts/`): original designs inspired by real ones.
+  Five capsule shields that go under the pod: Laminated (1.25 m, for the Mk1), Low-Profile (1.875 m, for the
+  Making History Mk2 pod; the part itself doesn't need the DLC), Dished (2.5 m, for the Mk1-3), Tiled (3.75 m) and
+  Block (5 m). Four deployables: the Umbrella shield (carbon cloth on eight ribs) at 6 m and at 2 m for small
+  probes, and the Stacked-Ring inflatable at 6 m and 3 m. They sit in the Thermal category, can be jettisoned like
+  the stock shields, and the deployables open with an action. Each capsule shield weighs the same as the stock heat
+  shield of its size (the 5 m Block, the 3.75 m one per square metre: 1.8 t), and the inflatables match the stock
+  inflatable per square metre.
+* Added: Each new part offers the materials that fit it. Laminated and Low-Profile: phenolic-fiberglass
+  (baseline), cork, Avcoat, PICA, C-PICA, carbon-phenolic. Dished: Avcoat (baseline), cork, PICA, C-PICA,
+  carbon-phenolic. Tiled: PICA (baseline), C-PICA, Avcoat, HEEET. Block: Avcoat (baseline), PICA, HEEET. Umbrella:
+  the ADEPT fabric. Stacked-Ring: the Gen 1, 2 and 3 blankets. A part whose baseline needs an unlock sits on that
+  unlock's tech node (and moves with it under Community Tech Tree), so it never exists without its baseline.
+* Changed: The ADEPT fabric is no longer a placeholder. It left the stock inflatable shield (it needs ribs) and is
+  now offered only on the Umbrella shields, where it's the baseline, so it has no unlock of its own any more: it
+  comes with the part at Aerospace Tech (Aerospace Composites). Craft saved with the fabric on the stock inflatable
+  load with the Gen 1 blanket in the editor; vessels already flying keep their fabric.
+* Note: The Umbrella shields don't use the 900 K rib limit as a bond limit. The model doesn't simulate the cloth
+  radiating from its back face, so the layer behind it reaches 1300 to 1800 K and every orbital entry would fail.
+  900 K is the limit of the bare ribs once the cloth is gone.
+* Changed (modding): `RtpsTool generate` also writes `Patches/PartHosts.cfg`, the enrolment of the parts RealTPS
+  ships (`data/hosts/realtps-parts.cfg`). A material that every host lists as its baseline gets no `PARTUPGRADE`.
+
 ## v0.20.1 for KSP 1.12.x
 
  - 2026-11-21
