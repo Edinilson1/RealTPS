@@ -179,6 +179,34 @@ namespace RealTPS.Core.Tests
         }
 
         [Fact]
+        public void EveryShippedPartIsEnrolledAndHasItsBaselineWheneverItExists()
+        {
+            MaterialCatalogue catalogue = LoadCatalogue();
+            var issues = new List<ValidationIssue>();
+            List<ShippedPart> parts = LoadShippedParts(issues);
+            List<HostDefinition> hosts = LoadHosts(catalogue, issues);
+            Assert.Empty(issues.Select(i => i.ToString()));
+            Assert.NotEmpty(parts);
+            List<TechTreeOverrides> trees = LoadTrees(catalogue);
+            CfgNode generated = CfgParser.Parse(Read(GeneratedFiles.PartHosts));
+            foreach (ShippedPart part in parts)
+            {
+                HostDefinition host = Assert.Single(hosts, h => h.PartName == part.Name);
+                MaterialDefinition baseline;
+                Assert.True(catalogue.TryGet(host.Materials[0], out baseline));
+                // The baseline needs no unlock, or unlocks on the part's own node in the stock tree...
+                Assert.True(baseline.TechNode.Length == 0 || baseline.TechNode == part.TechRequired, part.Name);
+                foreach (TechTreeOverrides tree in trees)
+                {
+                    // ...and in every other tree, where the part follows its baseline.
+                    string moved = tree.Nodes.Where(e => e.Key == baseline.Id).Select(e => e.Value).SingleOrDefault();
+                    CfgNode patch = generated.Nodes.SingleOrDefault(n => n.Name == "@PART[" + part.Name + "]:NEEDS[" + PatchGenerator.Needs + "&" + tree.Needs + "]:FOR[" + PatchGenerator.PassName + "]");
+                    Assert.Equal(moved, patch == null ? null : patch.GetValue("@TechRequired"));
+                }
+            }
+        }
+
+        [Fact]
         public void TheHandWrittenLocalizationIsCompleteAndItsNumbersAreCurrent()
         {
             var files = Directory.GetFiles(Path.Combine(GameData, "Localization"), "*.cfg", SearchOption.AllDirectories)
